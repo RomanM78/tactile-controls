@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tactile Controls – live demo</title>
+<style>
+  :root { --bg: #1d1e22; --fg: #e9e6e0; --mut: #8d8f96; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: system-ui, sans-serif; transition: background .4s, color .4s; }
+  body.light { --bg: #dcdce0; --fg: #3a3b40; --mut: #6e717a; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 28px max(16px, env(safe-area-inset-left)) 48px; }
+  h1 { margin: 0 0 6px; font-weight: 400; font-size: 30px; }
+  p { margin: 0 0 18px; color: var(--mut); max-width: 70ch; line-height: 1.5; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .bar button { font: 500 14px system-ui, sans-serif; border: 1px solid var(--mut); background: none; color: var(--fg); border-radius: 18px; padding: 7px 16px; cursor: pointer; }
+  .bar button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 16px; align-items: start; }
+  .log { margin-top: 18px; font: 12px ui-monospace, monospace; color: var(--mut); min-height: 1.5em; }
+  a { color: inherit; }
+</style>
+<script>customElements.define("ha-card", class extends HTMLElement { connectedCallback() { this.style.display = "block"; this.style.borderRadius = "24px"; } });</script>
+<script src="tactile-controls.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tactile Controls</h1>
+  <p>Live demo of the Home Assistant cards with simulated entities. Turn, drag and tap – the service calls a real dashboard would send are shown below. <a href="https://github.com/RomanM78/tactile-controls">Installation and documentation on GitHub</a>.</p>
+  <div class="bar" role="group" aria-label="Style">
+    <button type="button" data-s="machined" aria-pressed="true">Machined · night</button>
+    <button type="button" data-s="machined-day" aria-pressed="false">Machined · day</button>
+    <button type="button" data-s="gel" aria-pressed="false">Gel</button>
+  </div>
+  <div class="grid" id="g"></div>
+  <div class="log" id="log" aria-live="polite"></div>
+</div>
+<script>
+const ST = {};
+const S = (id, s, a) => ST[id] = { entity_id: id, state: String(s), attributes: a || {}, last_changed: new Date().toISOString() };
+S("sun.sun", "below_horizon");
+S("climate.living_room", "heat", { friendly_name: "Heating", temperature: 21.5, current_temperature: 20.8, min_temp: 7, max_temp: 30, hvac_action: "heating" });
+S("media_player.soundbar", "playing", { friendly_name: "Soundbar", volume_level: .32 });
+S("switch.floor_lamp", "on", { friendly_name: "Floor lamp" });
+S("light.ceiling", "on", { friendly_name: "Ceiling light", brightness: 158 });
+S("cover.patio_door", "open", { friendly_name: "Patio shutter", current_position: 40, supported_features: 15 });
+S("scene.movie", "2026-01-01T19:00:00Z", { friendly_name: "Movie" }); S("scene.dinner", "2026-01-01T18:00:00Z", { friendly_name: "Dinner" }); S("scene.night", "unknown", { friendly_name: "Night" });
+const log = document.getElementById("log"), cards = [];
+const apply = (d, s, data) => {
+  const id = data.entity_id, e = ST[id]; if (!e) return; const a = Object.assign({}, e.attributes); let st = e.state;
+  if (d === "climate" && s === "set_temperature") a.temperature = data.temperature;
+  if (d === "climate") { if (s === "turn_off") { st = "off"; a.hvac_action = "off"; } if (s === "turn_on") { st = "heat"; a.hvac_action = "heating"; } }
+  if (d === "media_player") { if (s === "volume_set") a.volume_level = data.volume_level; if (s === "turn_off") st = "off"; if (s === "turn_on") st = "playing"; }
+  if (d === "homeassistant") st = s === "turn_on" ? "on" : "off";
+  if (d === "light") { st = s === "turn_on" ? "on" : "off"; if (data.brightness_pct) a.brightness = Math.round(data.brightness_pct * 2.55); }
+  if (d === "cover" && s === "set_cover_position") { a.current_position = data.position; st = data.position ? "open" : "closed"; }
+  if (d === "scene") st = new Date().toISOString();
+  ST[id] = Object.assign({}, e, { state: st, attributes: a });
+};
+const hass = { states: ST, language: "en", callService: (d, s, data) => { log.textContent = `${d}.${s} ${JSON.stringify(data)}`; apply(d, s, data); setTimeout(() => { hass.states = Object.assign({}, ST); const h = Object.assign({}, hass); cards.forEach(c => c.hass = h); }, 600); return Promise.resolve(); } };
+const build = mode => {
+  const style = mode === "gel" ? "gel" : "machined", g = document.getElementById("g");
+  cards.forEach(c => c.remove()); cards.length = 0; S("sun.sun", mode === "machined-day" ? "above_horizon" : "below_horizon");
+  document.body.classList.toggle("light", mode !== "machined");
+  const defs = [["tactile-dial-card", { entity: "climate.living_room" }], ["tactile-dial-card", { entity: "media_player.soundbar" }], ["tactile-switch-card", { entity: "switch.floor_lamp" }], ["tactile-slider-card", { entity: "light.ceiling" }], ["tactile-cover-card", { entity: "cover.patio_door" }], ["tactile-buttons-card", { name: "Scenes", entities: ["scene.movie", "scene.dinner", "scene.night"] }]];
+  for (const [tag, cfg] of defs) { const el = document.createElement(tag); el.setConfig(Object.assign({ style }, cfg)); g.appendChild(el); el.hass = Object.assign({}, hass, { states: Object.assign({}, ST) }); cards.push(el); }
+};
+document.querySelectorAll("[data-s]").forEach(b => b.addEventListener("click", () => { document.querySelectorAll("[data-s]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); build(b.dataset.s); }));
+build("machined");
+</script>
+</body>
+</html>

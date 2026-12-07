@@ -1,0 +1,8 @@
+node_modules/
+test/node_modules
+vendor/package/
+vendor/*.tgz
+*.log
+.DS_Store
+test/*.png
+test/*.js

@@ -1,0 +1,8 @@
+{
+  "name": "tactile-controls",
+  "version": "1.0.0",
+  "description": "Tactile 3D controls for Home Assistant dashboards: machined metal and glowing gel styles",
+  "license": "MIT",
+  "private": true,
+  "scripts": { "build": "python3 tools/build.py" }
+}

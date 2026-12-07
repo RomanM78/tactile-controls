@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:var(--bgc,#888);font-family:sans-serif}.g{display:grid;grid-template-columns:repeat(3,400px);gap:16px;padding:16px}</style>
+<script>customElements.define("ha-card", class extends HTMLElement { connectedCallback(){ this.style.display="block"; this.style.borderRadius="24px"; } });</script>
+<script src="../dist/tactile-controls.js"></script>
+<div class="g" id="g"></div>
+<script>
+const ST = {};
+const S = (id, s, a) => ST[id] = { entity_id: id, state: String(s), attributes: a || {}, last_changed: "2026-12-07T20:00:00Z" };
+S("sun.sun", "below_horizon");
+S("climate.wz", "heat", { friendly_name: "Heizung", temperature: 21.5, current_temperature: 20.8, min_temp: 7, max_temp: 30, hvac_action: "heating" });
+S("media_player.sb", "playing", { friendly_name: "Soundbar", volume_level: .32 });
+S("switch.lamp", "on", { friendly_name: "Stehlampe" });
+S("light.decke", "on", { friendly_name: "Deckenlicht", brightness: 158 });
+S("cover.tt", "open", { friendly_name: "Rollladen", current_position: 40, supported_features: 15 });
+S("scene.kino", "2026-12-07T19:00:00Z", { friendly_name: "Kino" }); S("scene.essen", "2026-12-07T18:00:00Z", { friendly_name: "Essen" }); S("scene.nacht", "unknown", { friendly_name: "Nacht" });
+window.CALLS = [];
+const hass = { states: ST, language: "de", callService: (d, s, data) => { CALLS.push([d, s, data]); return Promise.resolve(); } };
+const defs = [];
+const q = new URLSearchParams(location.search); if (q.get("day")) S("sun.sun", "above_horizon"); for (const style of (q.get("style") ? [q.get("style")] : ["machined", "gel"])) {
+  defs.push(["tactile-dial-card", { entity: "climate.wz", style }], ["tactile-dial-card", { entity: "media_player.sb", style }], ["tactile-switch-card", { entity: "switch.lamp", style }], ["tactile-slider-card", { entity: "light.decke", style }], ["tactile-cover-card", { entity: "cover.tt", style }], ["tactile-buttons-card", { entities: ["scene.kino", "scene.essen", { entity: "scene.nacht", name: "Nacht" }], name: "Szenen", style }]);
+}
+const g = document.getElementById("g"); window.CARDS = [];
+for (const [tag, cfg] of defs) { const el = document.createElement(tag); el.setConfig(cfg); g.appendChild(el); el.hass = hass; CARDS.push(el); }
+</script>

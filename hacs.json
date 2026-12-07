@@ -1,0 +1,6 @@
+{
+  "name": "Tactile Controls",
+  "filename": "tactile-controls.js",
+  "render_readme": true,
+  "homeassistant": "2024.1.0"
+}
