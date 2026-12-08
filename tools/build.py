@@ -5,7 +5,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 pkg = json.loads((root / "package.json").read_text())
 three = (root / "vendor/three.min.js").read_text()
 font = base64.b64encode((root / "vendor/oswald-latin-500-normal.woff2").read_bytes()).decode()
-src = "\n".join((root / "src" / f).read_text() for f in ["core.js", "machined.js", "gel.js", "cards.js"])
+src = "\n".join((root / "src" / f).read_text() for f in ["core.js", "machined.js", "gel.js", "editor.js", "cards.js"])
 head = f"""/*! Tactile Controls {pkg['version']} | MIT License | (c) 2026 RomanM78 | https://github.com/RomanM78/tactile-controls
  *  Bundles three.js r149 (MIT License, (c) 2010-2023 three.js authors) and the Oswald font
  *  (SIL Open Font License 1.1, (c) 2016 The Oswald Project Authors). See THIRD_PARTY_NOTICES.md. */

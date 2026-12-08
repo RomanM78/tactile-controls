@@ -26,7 +26,8 @@ function Puck(S, R, H) {
   rpP.rotation.x = -Math.PI / 2; rpP.position.y = H - .008; rpP.renderOrder = 3; g.add(rpP);
   const under = [0, 1].map(() => { const l = new T.PointLight(AMB, 0, R * 2.2, 2); S.sc.add(l); return l; });
   const P = { g, R, H, GR, drops: [], press: 0, pressV: 0, rip: false };
-  P.drop = (wx, wz) => { const x = wx - g.position.x, y = -(wz - g.position.z), ok = Math.hypot(x, y) < GR; P.drops.push({ x: ok ? x : 0, y: ok ? y : 0, t: performance.now() / 1000 }); P.pressV -= .9; };
+  // Drops always start in the centre of the lid
+  P.drop = () => { P.drops.push({ x: 0, y: 0, t: performance.now() / 1000 }); P.pressV -= .9; };
   P.glow = (col, lv) => under.forEach((l, i) => { l.color.set(col); l.intensity = 1.4 * lv; l.position.set(g.position.x + (i ? R * .7 : -R * .7), S.FY + .12, g.position.z + .2); });
   P.step = (dt, now) => {
     const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n; for (let i = 0; i < n; i++) { P.pressV += (-260 * P.press - 14 * P.pressV) * h; P.press += P.pressV * h; }

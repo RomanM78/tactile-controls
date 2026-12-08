@@ -59,7 +59,7 @@ class TactileBase extends HTMLElement {
     this._ctl = this.create(this._stage, c.style);
     this._sync();
   }
-  _day() { const th = this._c.theme || "auto"; if (th === "day") return true; if (th === "night") return false; const s = this._h && this._h.states["sun.sun"]; return s ? s.state === "above_horizon" : false; }
+  _day() { const th = this._c.theme || "auto"; if (th === "day") return true; if (th === "night") return false; if (th === "system") return !(this._h.themes && this._h.themes.darkMode); const ht = this._h.themes; if (ht && /^Tactile Machined/.test(ht.theme || "")) return !ht.darkMode; const s = this._h && this._h.states["sun.sun"]; return s ? s.state === "above_horizon" : false; }
   state() { return this._h && this._h.states[this._c.entity]; }
   title() { const s = this.state(); return this._c.name || (s && s.attributes.friendly_name) || this._c.entity || ""; }
   call(domain, service, data) { return this._h.callService(domain, service, data).catch(e => console.error("[tactile-controls]", e)); }
@@ -73,6 +73,7 @@ class TactileBase extends HTMLElement {
     const r = this.read(); this._ctl.set(r.set); const st = this._root.querySelector(".st"); st.textContent = r.text; st.classList.toggle("off", !!r.dim);
   }
   getCardSize() { return Math.ceil(((this._c && this._c.height) || this.defaultHeight()) / 50) + 1; }
+  static getConfigElement() { return document.createElement("tactile-controls-editor"); }
   getGridOptions() { return { columns: 6, min_columns: 4, rows: this.getCardSize(), min_rows: 3 }; }
 }
 

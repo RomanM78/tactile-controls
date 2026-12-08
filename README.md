@@ -36,12 +36,14 @@ Tactile 3D controls for Home Assistant dashboards. Every card is a small physica
 
 ## Configuration
 
+All cards have a visual editor: add a card, search for **Tactile**, pick the entity and the style. YAML works as well.
+
 Common options for all cards:
 
 | Option | Default | Description |
 |---|---|---|
 | `style` | `machined` | `machined` or `gel` |
-| `theme` | `auto` | Machined only: `auto` (follows `sun.sun`), `day` or `night` |
+| `theme` | `auto` | Machined only: `auto` (follows `sun.sun`, or dark mode when the *Tactile Machined* theme is active), `system` (follows dark mode), `day` or `night` |
 | `name` | friendly name | Card title |
 | `height` | depends on card | Height of the 3D area in pixels |
 
@@ -93,6 +95,25 @@ entities:
 
 Labels follow the language of your Home Assistant user (English and German).
 
+## Themes for the whole dashboard
+
+The cards bring their own look. For a matching background, matching standard cards and sidebar, the repository contains two Home Assistant themes in [`themes/tactile.yaml`](themes/tactile.yaml):
+
+- **Tactile Machined** – clear-coated anthracite slab in dark mode, satin light grey in light mode. Machined cards switch between night and day together with the theme.
+- **Tactile Gel** – light clay with a clear-coat sheen and soft raised cards.
+
+Installation:
+
+1. Copy `themes/tactile.yaml` to `config/themes/`.
+2. Make sure `configuration.yaml` contains
+   ```yaml
+   frontend:
+     themes: !include_dir_merge_named themes
+   ```
+3. Restart Home Assistant (or call `frontend.reload_themes`) and select the theme in your profile or for a single dashboard view.
+
+Themes cannot be installed through HACS from the same repository as the cards, so this step is manual.
+
 ## Good to know
 
 - All cards share one WebGL renderer and only render while something moves, so many cards on one view are fine. Very old tablets may still feel it during animations.
@@ -112,4 +133,4 @@ Details in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Deutsch (Kurzfassung)
 
-Fühlbare 3D-Bedienelemente für Home-Assistant-Dashboards in zwei Stilen: **Machined** (gefräste Platte mit Metall-Puck, Glasdeckel und Lichtfuge, folgt Tag und Nacht) und **Gel** (helle Tonplatte mit leuchtendem Gelee). Installation über HACS als benutzerdefiniertes Repository vom Typ **Dashboard**, Konfiguration wie oben mit `style: machined` oder `style: gel`. Die Beschriftungen erscheinen auf Deutsch, wenn dein Home-Assistant-Benutzer auf Deutsch eingestellt ist.
+Fühlbare 3D-Bedienelemente für Home-Assistant-Dashboards in zwei Stilen: **Machined** (gefräste Platte mit Metall-Puck, Glasdeckel und Lichtfuge, folgt Tag und Nacht) und **Gel** (helle Tonplatte mit leuchtendem Gelee). Installation über HACS als benutzerdefiniertes Repository vom Typ **Dashboard**, Konfiguration wie oben mit `style: machined` oder `style: gel`. Die Beschriftungen erscheinen auf Deutsch, wenn dein Home-Assistant-Benutzer auf Deutsch eingestellt ist. Alle Karten lassen sich auch ohne YAML im visuellen Editor einrichten. Für den passenden Hintergrund gibt es die Themes *Tactile Machined* und *Tactile Gel* in `themes/tactile.yaml` (Installation siehe oben).

@@ -1,0 +1,103 @@
+# Tactile Controls themes for Home Assistant
+# Copy this file to config/themes/ and make sure configuration.yaml contains:
+#   frontend:
+#     themes: !include_dir_merge_named themes
+# Then pick the theme in your profile or per dashboard view.
+
+Tactile Machined:
+  # Dark mode = night (anthracite), light mode = day (satin light grey); clear-coat sheen on the slab
+  modes:
+    dark:
+      lovelace-background: >-
+        linear-gradient(115deg, transparent 18%, rgba(255,255,255,.07) 30%, rgba(255,255,255,.015) 38%, transparent 46%) fixed,
+        linear-gradient(115deg, transparent 58%, rgba(255,255,255,.04) 64%, transparent 70%) fixed,
+        linear-gradient(180deg, rgba(255,255,255,.08), transparent 22%) fixed,
+        radial-gradient(120% 90% at 20% 0%, #34353a 0%, #2b2c31 45%, #25262a 100%) fixed
+      primary-background-color: "#25262a"
+      secondary-background-color: "#2b2c31"
+      card-background-color: "#2b2c31"
+      ha-card-background: "linear-gradient(180deg, rgba(255,255,255,.05), transparent 35%), linear-gradient(180deg, #25262a, #2b2c31)"
+      ha-card-box-shadow: "inset 0 3px 6px rgba(0,0,0,.55), inset 0 -1px 0 rgba(255,255,255,.07), 0 1px 0 rgba(255,255,255,.07)"
+      ha-card-border-width: "0px"
+      ha-card-border-radius: "24px"
+      primary-text-color: "#e9e6e0"
+      secondary-text-color: "#8d8f96"
+      text-primary-color: "#ffffff"
+      disabled-text-color: "#5c5e65"
+      primary-color: "#ff7a1a"
+      accent-color: "#ff7a1a"
+      state-icon-color: "#8d8f96"
+      state-active-color: "#ff7a1a"
+      divider-color: "rgba(0,0,0,.35)"
+      app-header-background-color: "#25262a"
+      app-header-text-color: "#e9e6e0"
+      sidebar-background-color: "#25262a"
+      sidebar-text-color: "#b9bbc1"
+      sidebar-selected-icon-color: "#ff7a1a"
+      sidebar-selected-text-color: "#e9e6e0"
+      switch-checked-color: "#ff7a1a"
+      input-fill-color: "#1c1d20"
+    light:
+      lovelace-background: >-
+        linear-gradient(115deg, transparent 18%, rgba(255,255,255,.55) 30%, rgba(255,255,255,.12) 38%, transparent 46%) fixed,
+        linear-gradient(115deg, transparent 58%, rgba(255,255,255,.3) 64%, transparent 70%) fixed,
+        linear-gradient(180deg, rgba(255,255,255,.5), transparent 22%) fixed,
+        radial-gradient(120% 90% at 20% 0%, #eceef1 0%, #d9dbdf 45%, #c9ccd1 100%) fixed
+      primary-background-color: "#d9dbdf"
+      secondary-background-color: "#c9ccd1"
+      card-background-color: "#d9dbdf"
+      ha-card-background: "linear-gradient(180deg, rgba(255,255,255,.45), transparent 35%), linear-gradient(180deg, #c9ccd1, #d9dbdf)"
+      ha-card-box-shadow: "inset 0 3px 6px rgba(60,64,72,.38), inset 0 -1px 0 rgba(255,255,255,.75), 0 1px 0 rgba(255,255,255,.75)"
+      ha-card-border-width: "0px"
+      ha-card-border-radius: "24px"
+      primary-text-color: "#2b2d33"
+      secondary-text-color: "#6e717a"
+      text-primary-color: "#ffffff"
+      disabled-text-color: "#a3a6ad"
+      primary-color: "#e8650f"
+      accent-color: "#e8650f"
+      state-icon-color: "#6e717a"
+      state-active-color: "#e8650f"
+      divider-color: "rgba(60,64,72,.18)"
+      app-header-background-color: "#d9dbdf"
+      app-header-text-color: "#2b2d33"
+      sidebar-background-color: "#d9dbdf"
+      sidebar-text-color: "#4a4c52"
+      sidebar-selected-icon-color: "#e8650f"
+      sidebar-selected-text-color: "#2b2d33"
+      switch-checked-color: "#e8650f"
+      input-fill-color: "#cfd2d7"
+
+Tactile Gel:
+  # Light clay with a clear-coat sheen; soft raised cards
+  modes:
+    light:
+      lovelace-background: >-
+        linear-gradient(115deg, transparent 16%, rgba(255,255,255,.75) 28%, rgba(255,255,255,.2) 36%, transparent 44%) fixed,
+        linear-gradient(115deg, transparent 60%, rgba(255,255,255,.4) 66%, transparent 72%) fixed,
+        linear-gradient(180deg, rgba(255,255,255,.6), transparent 20%) fixed,
+        radial-gradient(110% 80% at 15% 0%, #f2f2f4 0%, #e4e4e8 50%, #d5d5da 100%) fixed
+      primary-background-color: "#e4e4e8"
+      secondary-background-color: "#d5d5da"
+      card-background-color: "#e8e8ec"
+      ha-card-background: "linear-gradient(170deg, rgba(255,255,255,.7), rgba(255,255,255,0) 38%), linear-gradient(160deg, #eeeef1, #dcdce0)"
+      ha-card-box-shadow: "-6px -6px 14px rgba(255,255,255,.9), 8px 10px 22px rgba(92,94,104,.28)"
+      ha-card-border-width: "0px"
+      ha-card-border-radius: "28px"
+      primary-text-color: "#3a3b40"
+      secondary-text-color: "#7d7f86"
+      text-primary-color: "#ffffff"
+      disabled-text-color: "#a9abb2"
+      primary-color: "#f0560c"
+      accent-color: "#f0560c"
+      state-icon-color: "#8c8e95"
+      state-active-color: "#f0560c"
+      divider-color: "rgba(92,94,104,.16)"
+      app-header-background-color: "#e4e4e8"
+      app-header-text-color: "#55575e"
+      sidebar-background-color: "#e4e4e8"
+      sidebar-text-color: "#55575e"
+      sidebar-selected-icon-color: "#f0560c"
+      sidebar-selected-text-color: "#3a3b40"
+      switch-checked-color: "#f0560c"
+      input-fill-color: "#dadade"
