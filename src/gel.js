@@ -220,7 +220,7 @@ function GelButtons(host, C, cb) {
 // Gel venetian blind: soft gel slats that tilt, plus a small gel slider for the slat angle
 function GelBlind(host, C, cb) {
   const X0 = -3.0, X1 = .9, ZT = -1.25, H = 2.5, W = X1 - X0, XC = (X0 + X1) / 2, tilt = !!C.tilt;
-  const TX0 = 1.45, TX1 = 2.95, TZ = .95, TRr = .22;
+  const TX0 = 1.3, TX1 = 3.1, TZ = .9, TRr = .28;
   const holes = [p => rrect(p, X0, -H / 2, X1, H / 2, .22)]; if (tilt) holes.push(p => capsule(p, TX0 + TRr, TX1 - TRr, TRr, -TZ));
   const S = Stage(host, "gel", holes, { depth: .34, fitH: 1.75, fitW: 3.55, el: 52, lz: .05, cx: -.15 });
   const sky = document.createElement("canvas"); sky.width = 8; sky.height = 256; { const g = sky.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 256); [[0, "#9cc4ee"], [.55, "#e4effa"], [1, "#fff1dc"]].forEach(([t, c]) => gr.addColorStop(t, c)); g.fillStyle = gr; g.fillRect(0, 0, 8, 256); }
@@ -248,7 +248,7 @@ function GelBlind(host, C, cb) {
     lights.forEach((l, i) => { l.position.set(X0 + W * (i + 1) / 4, S.FY + .35, rail.position.z); l.intensity = 1.6 * (1 - vis * .6); });
     caus.position.set(XC, S.FY + .006, rail.position.z + .25); caus.scale.set(W * 1.1, .7, 1); caus.material.opacity = .32;
     const light = (.5 + .5 * vis) * (tilt ? lerp(.7, 1, vt) : 1); skyM.color.setScalar(light); S.level(.15 + .85 * vis * (tilt ? lerp(.6, 1, vt) : 1));
-    if (tube) { const N = tube.N, L = .36 + tg * (TX1 - TX0 - .44); for (let i = 0; i < N; i++) { const u = i / (N - 1); tcx[i] = TX0 + .04 + u * L; tcy[i] = S.FY + .16; } tube.set(tcx, tcy, tcz, tnx, tnz, .36, .26, null); }
+    if (tube) { const N = tube.N, L = .5 + tg * (TX1 - TX0 - .6); for (let i = 0; i < N; i++) { const u = i / (N - 1); tcx[i] = TX0 + .04 + u * L; tcy[i] = S.FY + .16; } tube.set(tcx, tcy, tcz, tnx, tnz, .46, .32, null); }
     const tv = Math.round((drag === 1 ? st.target : st.target) * 100), k = tv + "|" + st.moving + "|" + Math.round(tg * 100);
     if (k !== shown) { shown = k; txt.write([[tv + "%", 330, 360], [st.moving > 0 ? C.upText : st.moving < 0 ? C.downText : tv ? C.openText : C.closedText, 96, 500]]); }
     return !!drag || Math.abs(goal - vis) + Math.abs(gt - vt) + Math.abs(st.tiltTarget - tg) > 1e-4;

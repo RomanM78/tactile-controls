@@ -138,20 +138,36 @@ class TactileSliderCard extends TactileBase {
 }
 
 class TactileCoverCard extends TactileBase {
-  variant() { const v = this._c.variant; if (v === "blind" || v === "shutter") return v; const s = this.state(); return s && (s.attributes.supported_features & 128) ? "blind" : "shutter"; }
+  variant() { const v = this._c.variant; if (v === "blind" || v === "shutter") return v; return this.hasTilt() ? "blind" : "shutter"; }
   defaultHeight() { return this.variant() === "blind" && this.hasTilt() ? 240 : 190; }
-  hasTilt() { const s = this.state(); return !!(s && (s.attributes.supported_features & 128)); }
+  hasTilt() { if (this._c.tilt_entity) return true; const s = this.state(); return !!(s && (s.attributes.supported_features & 128)); }
+  // Slat angle 0..100 from the main cover or from a separate tilt entity (cover, number, input_number)
+  tiltState() {
+    const id = this._c.tilt_entity;
+    if (!id) { const a = this.state().attributes; return typeof a.current_tilt_position === "number" ? a.current_tilt_position : null; }
+    const t = this._h.states[id]; if (!t || t.state === "unavailable" || t.state === "unknown") return null; const a = t.attributes, d = id.split(".")[0];
+    if (d === "cover") return typeof a.current_tilt_position === "number" ? a.current_tilt_position : typeof a.current_position === "number" ? a.current_position : (t.state === "closed" ? 0 : 100);
+    const v = parseFloat(t.state), lo = a.min != null ? a.min : 0, hi = a.max != null ? a.max : 100; return isFinite(v) && hi > lo ? Math.round((v - lo) / (hi - lo) * 100) : null;
+  }
+  setTilt(v) {
+    const id = this._c.tilt_entity;
+    if (!id) return this.call("cover", "set_cover_tilt_position", { entity_id: this._c.entity, tilt_position: v });
+    const t = this._h.states[id], d = id.split(".")[0];
+    if (d === "cover") { if (t && (t.attributes.supported_features & 128)) return this.call("cover", "set_cover_tilt_position", { entity_id: id, tilt_position: v }); return this.call("cover", "set_cover_position", { entity_id: id, position: v }); }
+    const a = (t && t.attributes) || {}, lo = a.min != null ? a.min : 0, hi = a.max != null ? a.max : 100, step = a.step || 1;
+    return this.call(d, "set_value", { entity_id: id, value: Math.round((lo + v / 100 * (hi - lo)) / step) * step });
+  }
   role() { return "slider"; }
   create(host, style) {
     const C = { openText: this.t("open"), closedText: this.t("closed"), upText: this.t("up"), downText: this.t("down"), tiltText: this.t("slats"), tilt: this.hasTilt() }, id = this._c.entity;
     const cb = { value: v => { const s = this.state(); if (s && (s.attributes.supported_features & 4)) this.call("cover", "set_cover_position", { entity_id: id, position: v }); else this.call("cover", v >= 50 ? "open_cover" : "close_cover", { entity_id: id }); },
-      tilt: v => this.call("cover", "set_cover_tilt_position", { entity_id: id, tilt_position: v }),
+      tilt: v => this.setTilt(v),
       toggle: () => this.call("cover", "toggle", { entity_id: id }) };
     if (this.variant() === "blind") return style === "gel" ? GelBlind(host, C, cb) : MachinedBlind(host, C, cb);
     return style === "gel" ? GelCover(host, C, cb) : MachinedRail(host, "cover", C, cb);
   }
   read() { const s = this.state(), a = s.attributes, p = typeof a.current_position === "number" ? a.current_position : (s.state === "closed" ? 0 : 100), mv = s.state === "opening" ? 1 : s.state === "closing" ? -1 : 0;
-    const tl = typeof a.current_tilt_position === "number" ? a.current_tilt_position : null;
+    const tl = this.tiltState();
     this._stage.setAttribute("aria-valuenow", p);
     const set = { pos: p / 100, target: p / 100, moving: mv }; if (tl != null) set.tilt = tl / 100;
     return { set, text: mv > 0 ? this.t("s_opening") : mv < 0 ? this.t("s_closing") : (p ? p + this.t("s_open") : this.t("s_closed")) + (tl != null && this.variant() === "blind" ? " · " + this.t("s_slats") + " " + tl + " %" : ""), dim: !p && !mv }; }
