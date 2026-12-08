@@ -49,8 +49,9 @@ class TactileBase extends HTMLElement {
     this._card = this._root.querySelector("ha-card"); this._stage = this._root.querySelector(".stage");
     this._root.querySelector(".hd").addEventListener("click", () => { const id = this._c.entity || (this._c.entities && this.items()[0].entity); if (id) this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true })); });
   }
-  connectedCallback() { if (this._root && this._h && !this._ctl) { this._build(); this._sync(); } }
-  disconnectedCallback() { this._teardown(); }
+  // Cards are often moved around (edit mode, stacks, custom layouts): keep the 3D scene for a moment
+  connectedCallback() { clearTimeout(this._td); if (this._ctl) { this._ctl.S.fit(); this._ctl.S.kick(); return; } if (this._root && this._h) { this._build(); this._sync(); } }
+  disconnectedCallback() { clearTimeout(this._td); this._td = setTimeout(() => { if (!this.isConnected) this._teardown(); }, 3000); }
   _teardown() { if (this._ctl) { this._ctl.destroy(); this._ctl = null; } }
   _build() {
     if (this._ctl || !this._c || !this._h) return;
