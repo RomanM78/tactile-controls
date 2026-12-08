@@ -22,6 +22,8 @@ ha-card.gel { --ink: #55575e; --mut: #7d7f86; --acc: #e2620f; background: linear
 .machined .stage { background: var(--slab2); box-shadow: inset 0 0 0 1px rgba(0,0,0,.35), 0 1px 0 var(--rim); }
 .gel .stage { border-radius: 20px; background: #d5d5da; box-shadow: inset 2px 3px 8px rgba(92,94,104,.28), inset -2px -2px 6px rgba(255,255,255,.9); }
 .stage:focus-visible { box-shadow: 0 0 0 2px var(--acc); }
+ha-card.compact { padding: 0; background: none !important; box-shadow: none !important; border-radius: 0; }
+ha-card.compact .hd { display: none; }
 .na { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; color: var(--mut); background: rgba(0,0,0,.25); }
 .gel .na { background: rgba(255,255,255,.5); }
 `;
@@ -52,7 +54,7 @@ class TactileBase extends HTMLElement {
   _teardown() { if (this._ctl) { this._ctl.destroy(); this._ctl = null; } }
   _build() {
     if (this._ctl || !this._c || !this._h) return;
-    const c = this._c; this._card.className = c.style;
+    const c = this._c; this._card.className = c.style + (c.compact ? " compact" : "");
     this._stage.style.height = (c.height || this.defaultHeight()) + "px";
     this._stage.setAttribute("role", this.role()); this._stage.setAttribute("aria-label", this.title());
     try { renderer(); } catch (e) { this._stage.textContent = this.t("nogl"); return; }

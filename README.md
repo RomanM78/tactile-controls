@@ -46,6 +46,7 @@ Common options for all cards:
 | `theme` | `auto` | Machined only: `auto` (follows `sun.sun`, or dark mode when the *Tactile Machined* theme is active), `system` (follows dark mode), `day` or `night` |
 | `name` | friendly name | Card title |
 | `height` | depends on card | Height of the 3D area in pixels |
+| `compact` | `false` | Hide the title and the card frame, e.g. to embed the control in another card or stack |
 
 Card specific options: `variant: shutter | blind` (cover; default: `blind` when the cover supports tilt), `show_tilt` (cover; `false` removes the slat angle slider, default `true`), `tilt_entity` (cover; a separate `cover`, `number` or `input_number` entity for the slat angle, for blinds whose tilt is exposed as its own entity; if that entity is missing or unavailable, the slat slider is shown disabled and sends nothing), `step` (dial), `on_text` / `off_text` (switch, dial), `sub_text` (slider), `entities` with optional `name` per entry (buttons).
 
