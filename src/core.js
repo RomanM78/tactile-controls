@@ -37,8 +37,8 @@ function envFor(kind) {
   const pm = new T.PMREMGenerator(g.r), es = new T.Scene();
   es.add(new T.Mesh(new T.BoxGeometry(24, 24, 24), new T.MeshBasicMaterial({ color: 0x7c7f86, side: T.BackSide })));
   const card = (w, h, x, y, z, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(1, 1, 1).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); };
-  card(9, 3.5, -1, 10, 3, 5); card(2.5, 7, -10, 4, 4, 2.4); card(2.5, 6, 10, 3, -3, 1.6);
-  if (kind === "gel") { card(12, 1.6, 0, 2.5, 10, 1.6); card(40, .9, 0, 6.5, -7.5, 1.3); } else card(40, .7, 0, 7, -7.5, 1.2);
+  card(9, 3.5, -1, 10, 3, 5); card(2.5, 7, -10, 4, 4, 2.4);
+  if (kind === "gel") { card(2.5, 6, 10, 3, -3, 1.6); card(12, 1.6, 0, 2.5, 10, 1.6); card(40, .9, 0, 6.5, -7.5, 1.3); } else card(40, .7, 0, 7, -7.5, 1.2);
   g.env[kind] = pm.fromScene(es, .02).texture; pm.dispose();
   return g.env[kind];
 }
@@ -56,7 +56,7 @@ function loop(t) {
   if (active.size) raf = requestAnimationFrame(loop);
 }
 
-const capsule = (p, x0, x1, r) => { p.moveTo(x0, -r); p.lineTo(x1, -r); p.absarc(x1, 0, r, -Math.PI / 2, Math.PI / 2, false); p.lineTo(x0, r); p.absarc(x0, 0, r, Math.PI / 2, 1.5 * Math.PI, false); return p; };
+const capsule = (p, x0, x1, r, cy) => { cy = cy || 0; p.moveTo(x0, cy - r); p.lineTo(x1, cy - r); p.absarc(x1, cy, r, -Math.PI / 2, Math.PI / 2, false); p.lineTo(x0, cy + r); p.absarc(x0, cy, r, Math.PI / 2, 1.5 * Math.PI, false); return p; };
 const circ = (p, r, cx, cy) => { p.absarc(cx || 0, cy || 0, r, 0, Math.PI * 2, false); return p; };
 const rrect = (p, x0, y0, x1, y1, r) => { p.moveTo(x0 + r, y0); p.lineTo(x1 - r, y0); p.absarc(x1 - r, y0 + r, r, -Math.PI / 2, 0); p.lineTo(x1, y1 - r); p.absarc(x1 - r, y1 - r, r, 0, Math.PI / 2); p.lineTo(x0 + r, y1); p.absarc(x0 + r, y1 - r, r, Math.PI / 2, Math.PI); p.lineTo(x0, y0 + r); p.absarc(x0 + r, y0 + r, r, Math.PI, 1.5 * Math.PI); return p; };
 
@@ -96,7 +96,7 @@ function Stage(host, kind, holes, opt) {
   });
   const hemi = new T.HemisphereLight(0xffffff, kind === "gel" ? 0xb4b5bb : 0xa0a4ad, kind === "gel" ? .46 : .25); sc.add(hemi);
   const sun = new T.DirectionalLight(kind === "gel" ? 0xfff8f4 : 0xffffff, kind === "gel" ? 1.35 : .9);
-  if (kind === "gel") sun.position.set(-2.6, 5.5, -5.2); else sun.position.set(3.2, 5.4, -3.4);
+  if (kind === "gel") sun.position.set(-2.6, 5.5, -5.2); else sun.position.set(7.5, 5.4, -1.2);
   sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 5, bottom: -5, near: 1, far: 25 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -6e-4; sc.add(sun);
   let key = null;
   if (kind === "gel") { key = new T.SpotLight(0xffffff, .75, 30, Math.PI / 5, 1, 1.2); key.position.set(-4, 9, 3); key.target.position.set(-.5, 0, .3); sc.add(key, key.target); }

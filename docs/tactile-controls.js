@@ -1,9 +1,9 @@
-/*! Tactile Controls 1.1.0 | MIT License | (c) 2026 RomanM78 | https://github.com/RomanM78/tactile-controls
+/*! Tactile Controls 1.2.0 | MIT License | (c) 2026 RomanM78 | https://github.com/RomanM78/tactile-controls
  *  Bundles three.js r149 (MIT License, (c) 2010-2023 three.js authors) and the Oswald font
  *  (SIL Open Font License 1.1, (c) 2016 The Oswald Project Authors). See THIRD_PARTY_NOTICES.md. */
 (() => {
 "use strict";
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const OSWALD_WOFF2 = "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";
 const THREE = (() => { const module = { exports: {} }; (function (module, exports, define) {
 /**
@@ -53,8 +53,8 @@ function envFor(kind) {
   const pm = new T.PMREMGenerator(g.r), es = new T.Scene();
   es.add(new T.Mesh(new T.BoxGeometry(24, 24, 24), new T.MeshBasicMaterial({ color: 0x7c7f86, side: T.BackSide })));
   const card = (w, h, x, y, z, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(1, 1, 1).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); };
-  card(9, 3.5, -1, 10, 3, 5); card(2.5, 7, -10, 4, 4, 2.4); card(2.5, 6, 10, 3, -3, 1.6);
-  if (kind === "gel") { card(12, 1.6, 0, 2.5, 10, 1.6); card(40, .9, 0, 6.5, -7.5, 1.3); } else card(40, .7, 0, 7, -7.5, 1.2);
+  card(9, 3.5, -1, 10, 3, 5); card(2.5, 7, -10, 4, 4, 2.4);
+  if (kind === "gel") { card(2.5, 6, 10, 3, -3, 1.6); card(12, 1.6, 0, 2.5, 10, 1.6); card(40, .9, 0, 6.5, -7.5, 1.3); } else card(40, .7, 0, 7, -7.5, 1.2);
   g.env[kind] = pm.fromScene(es, .02).texture; pm.dispose();
   return g.env[kind];
 }
@@ -72,7 +72,7 @@ function loop(t) {
   if (active.size) raf = requestAnimationFrame(loop);
 }
 
-const capsule = (p, x0, x1, r) => { p.moveTo(x0, -r); p.lineTo(x1, -r); p.absarc(x1, 0, r, -Math.PI / 2, Math.PI / 2, false); p.lineTo(x0, r); p.absarc(x0, 0, r, Math.PI / 2, 1.5 * Math.PI, false); return p; };
+const capsule = (p, x0, x1, r, cy) => { cy = cy || 0; p.moveTo(x0, cy - r); p.lineTo(x1, cy - r); p.absarc(x1, cy, r, -Math.PI / 2, Math.PI / 2, false); p.lineTo(x0, cy + r); p.absarc(x0, cy, r, Math.PI / 2, 1.5 * Math.PI, false); return p; };
 const circ = (p, r, cx, cy) => { p.absarc(cx || 0, cy || 0, r, 0, Math.PI * 2, false); return p; };
 const rrect = (p, x0, y0, x1, y1, r) => { p.moveTo(x0 + r, y0); p.lineTo(x1 - r, y0); p.absarc(x1 - r, y0 + r, r, -Math.PI / 2, 0); p.lineTo(x1, y1 - r); p.absarc(x1 - r, y1 - r, r, 0, Math.PI / 2); p.lineTo(x0 + r, y1); p.absarc(x0 + r, y1 - r, r, Math.PI / 2, Math.PI); p.lineTo(x0, y0 + r); p.absarc(x0 + r, y0 + r, r, Math.PI, 1.5 * Math.PI); return p; };
 
@@ -112,7 +112,7 @@ function Stage(host, kind, holes, opt) {
   });
   const hemi = new T.HemisphereLight(0xffffff, kind === "gel" ? 0xb4b5bb : 0xa0a4ad, kind === "gel" ? .46 : .25); sc.add(hemi);
   const sun = new T.DirectionalLight(kind === "gel" ? 0xfff8f4 : 0xffffff, kind === "gel" ? 1.35 : .9);
-  if (kind === "gel") sun.position.set(-2.6, 5.5, -5.2); else sun.position.set(3.2, 5.4, -3.4);
+  if (kind === "gel") sun.position.set(-2.6, 5.5, -5.2); else sun.position.set(7.5, 5.4, -1.2);
   sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 5, bottom: -5, near: 1, far: 25 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -6e-4; sc.add(sun);
   let key = null;
   if (kind === "gel") { key = new T.SpotLight(0xffffff, .75, 30, Math.PI / 5, 1, 1.2); key.position.set(-4, 9, 3); key.target.position.set(-.5, 0, .3); sc.add(key, key.target); }
@@ -169,18 +169,21 @@ function pointer(el, h) {
 // glass lid with drop ripple, light seam
 // ---------------------------------------------------------------------------
 function Puck(S, R, H) {
-  const g = new T.Group(); S.sc.add(g);
+  const g = new T.Group(); S.sc.add(g); const spin = new T.Group(); g.add(spin);
   const ribM = new T.MeshPhysicalMaterial({ color: 0x8c8f96, roughness: .22, metalness: 1, envMapIntensity: 1.35 });
   const polM = new T.MeshPhysicalMaterial({ color: 0xb4b7be, metalness: 1, roughness: .12, envMapIntensity: 1.4 });
   const capM = new T.MeshPhysicalMaterial({ color: 0x1b1c20, roughness: .25, clearcoat: .9, clearcoatRoughness: .15 });
   const base = new T.Mesh(new T.CylinderGeometry(R - .05, R - .05, H * .22, 96), new T.MeshPhysicalMaterial({ color: 0x1d1e22, metalness: .6, roughness: .45 })); base.position.y = H * .11; base.castShadow = true; g.add(base);
-  const low = new T.Mesh(new T.TorusGeometry(R - .035, R * .015, 10, 128), polM); low.rotation.x = Math.PI / 2; low.position.y = H * .23; g.add(low);
+  const low = new T.Mesh(new T.TorusGeometry(R - .035, R * .015, 10, 128), polM); low.rotation.x = Math.PI / 2; low.position.y = H * .23; spin.add(low);
   const SH = H * .52, ribs = Math.round(R * 104), segs = ribs * 8;
   const rg = new T.CylinderGeometry(R, R, SH, segs, 1, true);
   { const P = rg.attributes.position, d = Math.min(.022, R * .016); for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), th = Math.atan2(z, x), w = .5 + .5 * Math.cos(th * ribs), rr = R - d + d * Math.pow(w, .6), l = Math.hypot(x, z) || 1; P.setX(i, x / l * rr); P.setZ(i, z / l * rr); } rg.computeVertexNormals(); }
-  const side = new T.Mesh(rg, ribM); side.position.y = H * .24 + SH / 2; side.castShadow = true; g.add(side);
+  const side = new T.Mesh(rg, ribM); side.position.y = H * .24 + SH / 2; side.castShadow = true; spin.add(side);
   const b = R * .065, fp = [new T.Vector2(R, H * .76)]; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI / 2; fp.push(new T.Vector2(R - b + Math.cos(a) * b, H - b - .02 + Math.sin(a) * b)); } fp.push(new T.Vector2(R - b - .01, H - .02));
-  const bev = new T.Mesh(new T.LatheGeometry(fp, 128), polM); bev.castShadow = true; g.add(bev);
+  const bev = new T.Mesh(new T.LatheGeometry(fp, 128), polM); bev.castShadow = true; spin.add(bev);
+  // engraved index notches on the bevel so turning is visible
+  const notchM = new T.MeshStandardMaterial({ color: 0x141518, roughness: .6 });
+  for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2, n = new T.Mesh(new T.BoxGeometry(b * 1.4, .02, .018), notchM); n.position.set(Math.cos(a) * (R - b * .55), H - .035, -Math.sin(a) * (R - b * .55)); n.rotation.y = a; spin.add(n); }
   const GR = R - b - .01;
   const cap = new T.Mesh(new T.CylinderGeometry(GR, GR, .04, 96), capM); cap.position.y = H - .045; cap.receiveShadow = true; g.add(cap);
   const face = canvasTex(512, 512), faceP = new T.Mesh(new T.CircleGeometry(GR - .01, 96), new T.MeshBasicMaterial({ map: face.t, transparent: true, toneMapped: false, depthWrite: false }));
@@ -191,7 +194,7 @@ function Puck(S, R, H) {
   const rp = canvasTex(256, 256), rpP = new T.Mesh(new T.CircleGeometry(GR, 96), new T.MeshBasicMaterial({ map: rp.t, transparent: true, depthWrite: false, toneMapped: false }));
   rpP.rotation.x = -Math.PI / 2; rpP.position.y = H - .008; rpP.renderOrder = 3; g.add(rpP);
   const under = [0, 1].map(() => { const l = new T.PointLight(AMB, 0, R * 2.2, 2); S.sc.add(l); return l; });
-  const P = { g, R, H, GR, drops: [], press: 0, pressV: 0, rip: false };
+  const P = { g, spin, R, H, GR, drops: [], press: 0, pressV: 0, rip: false };
   // Drops always start in the centre of the lid
   P.drop = () => { P.drops.push({ x: 0, y: 0, t: performance.now() / 1000 }); P.pressV -= .9; };
   P.glow = (col, lv) => under.forEach((l, i) => { l.color.set(col); l.intensity = 1.4 * lv; l.position.set(g.position.x + (i ? R * .7 : -R * .7), S.FY + .12, g.position.z + .2); });
@@ -247,7 +250,7 @@ function MachinedDial(host, C, cb) {
   S.update = (dt, now) => {
     const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n, lt = st.on ? .64 : 0, rt = ang(st.value);
     for (let i = 0; i < n; i++) { liftV += (170 * (lt - lift) - (st.on ? 11 : 20) * liftV) * h; lift += liftV * h; rotV += (180 * (rt - rot) - 16 * rotV) * h; rot += rotV * h; }
-    const pb = P.step(dt, now); P.g.position.y = -.62 + lift + P.press; mg.rotation.y = rot;
+    const pb = P.step(dt, now); P.g.position.y = -.62 + lift + P.press; mg.rotation.y = rot; P.spin.rotation.y = rot;
     const g0 = glow; glow += ((st.on ? 1 : 0) - glow) * Math.min(1, dt * 5);
     const k = [st.value, st.on, st.active, S.day, LO, HI].join(); if (k !== shown || Math.abs(g0 - glow) > .002) { shown = k; draw(); }
     const lv = glow * clamp(lift / .64) * (st.active ? 1 : .35); S.seams[0].opacity = lv; P.glow(AMB, lv * 1.6);
@@ -279,7 +282,7 @@ function MachinedRail(host, kind, C, cb) {
   const fl = canvasTex(1024, 256), flP = new T.Mesh(new T.PlaneGeometry(2 * HW + 2 * RR, 2 * RR), new T.MeshBasicMaterial({ map: fl.t, transparent: true, toneMapped: false, depthWrite: false }));
   flP.rotation.x = -Math.PI / 2; flP.position.y = S.FY + .006; S.sc.add(flP);
   const st = { on: false, pos: 0, target: 0, moving: 0 }; // pos: actual (0..1), target: knob
-  let knob = 0, drag = false, hold = 0, shown = null;
+  let knob = 0, drag = false, hold = 0, shown = null, vis = -1;
   const xFill = p => (RR + p * 2 * HW) / (2 * HW + 2 * RR) * 1024;
   const draw = () => {
     const g = fl.g, W = 1024, H = 256; g.clearRect(0, 0, W, H);
@@ -290,7 +293,7 @@ function MachinedRail(host, kind, C, cb) {
     else if (kind === "slider") { const p = st.on ? knob : 0, x1 = xFill(p);
       if (p > .005) { const gr = g.createLinearGradient(0, 0, x1, 0); gr.addColorStop(0, "rgba(255,90,10,.15)"); gr.addColorStop(1, "rgba(255,120,30," + (.35 + .6 * p).toFixed(2) + ")"); g.fillStyle = gr; g.shadowColor = "rgba(255,110,20,1)"; g.shadowBlur = 30; g.beginPath(); g.roundRect ? g.roundRect(24, 92, x1 - 24, 72, 36) : g.rect(24, 92, x1 - 24, 72); g.fill(); }
       const v = Math.round(p * 100); P.text(v ? v + "%" : (C.offText || "AUS"), v ? (C.sub || "") : "", v ? "#ffffff" : "#9fc4ff", v ? "rgba(255,255,255,.75)" : "rgba(150,190,255,.8)"); }
-    else { const x1 = xFill(st.pos), day = S.day;
+    else { const x1 = xFill(vis), day = S.day;
       g.save(); g.beginPath(); g.roundRect ? g.roundRect(18, 84, W - 36, 88, 44) : g.rect(18, 84, W - 36, 88); g.clip();
       const sk = g.createLinearGradient(0, 84, 0, 172); (day ? ["#7fb0e6", "#dcebf9", "#fff1d6"] : ["#0b1430", "#2a4a85", "#b07a4a"]).forEach((c, i) => sk.addColorStop(i / 2, c)); g.fillStyle = sk; g.fillRect(0, 0, x1, H);
       for (let x = x1; x < W; x += 14) { const gr = g.createLinearGradient(x, 0, x + 14, 0); gr.addColorStop(0, day ? "#d9dbdf" : "#6c6f76"); gr.addColorStop(.7, day ? "#aeb1b7" : "#45474d"); gr.addColorStop(1, day ? "#7d8088" : "#2b2c31"); g.fillStyle = gr; g.fillRect(x, 0, 14, H); }
@@ -302,12 +305,13 @@ function MachinedRail(host, kind, C, cb) {
   S.update = (dt, now) => {
     const tg = kind === "switch" ? (drag ? knob : st.on ? 1 : 0) : kind === "slider" ? (st.on ? st.target : 0) : st.target;
     if (!drag) knob += (tg - knob) * Math.min(1, dt * 14);
-    const pb = P.step(dt, now); P.g.position.x = px(knob); P.g.position.y = S.FY + .304 + P.press;
-    const k = [Math.round(knob * 100), st.on, Math.round(st.pos * 100), st.moving, S.day].join(); if (k !== shown) { shown = k; draw(); }
+    if (vis < 0) vis = st.pos; const dv = st.pos - vis; if (Math.abs(dv) > 1e-4) vis += Math.sign(dv) * Math.min(Math.abs(dv), Math.max(.18, Math.abs(dv) * 2.5) * dt);
+    const pb = P.step(dt, now); P.g.position.x = px(knob); P.g.position.y = S.FY + .304 + P.press; P.spin.rotation.y = -P.g.position.x / P.R;
+    const k = [Math.round(knob * 100), st.on, Math.round(vis * 1000), st.moving, S.day].join(); if (k !== shown) { shown = k; draw(); }
     if (kind === "switch") { const lv = st.on ? 1 : .35; S.seams[0].color.set(st.on ? AMB : BLUE); S.seams[0].opacity = .9 * lv; P.glow(st.on ? AMB : BLUE, lv); }
     else if (kind === "slider") { const lv = st.on ? knob : 0; S.seams[0].color.set(AMB); S.seams[0].opacity = .8 * lv; P.glow(AMB, .4 + lv); }
-    else { const c = S.day ? 0xfff1d6 : BLUE; S.seams[0].color.set(c); S.seams[0].opacity = .7 * st.pos; P.glow(c, .3 + .8 * st.pos); }
-    return pb || drag || Math.abs(tg - knob) > 1e-3;
+    else { const c = S.day ? 0xfff1d6 : BLUE; S.seams[0].color.set(c); S.seams[0].opacity = .7 * vis; P.glow(c, .3 + .8 * vis); }
+    return pb || drag || Math.abs(tg - knob) > 1e-3 || Math.abs(st.pos - vis) > 1e-4;
   };
   let off = 0, grab = false;
   const vAt = e => { const hh = S.hit(e, 0); return hh ? { v: (hh.x - XL) / (XR - XL), h: hh } : null; };
@@ -349,6 +353,57 @@ function MachinedButtons(host, C, cb) {
   pointer(host, { tap: e => { const h = S.hit(e, 0); if (!h) return; let bi = -1, bd = 1e9; xs.forEach((x, i) => { const d = Math.hypot(h.x - x, h.z + .2); if (d < bd) { bd = d; bi = i; } }); if (bd > RH + .5) return; const ht = S.hit(e, pucks[bi].g.position.y + .5); if (ht) pucks[bi].drop(ht.x, ht.z); act = bi; cb.press(bi); S.kick(); } });
   host.addEventListener("keydown", e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) { e.preventDefault(); act = ((act < 0 ? 0 : act) + k + n) % n; S.kick(); } else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); const i = act < 0 ? 0 : act; pucks[i].drops.push({ x: 0, y: 0, t: performance.now() / 1000 }); pucks[i].pressV -= .9; act = i; cb.press(i); S.kick(); } });
   return { S, theme: d => { S.theme(d); pucks.forEach(P => P.theme(d)); shown = null; S.kick(); }, set(s) { if (s.active != null) { act = s.active; S.kick(); } }, destroy: () => S.destroy() };
+}
+
+// Venetian blind: position rail with real tilting slats and a second small rail for the slat angle
+function MachinedBlind(host, C, cb) {
+  const HW = 2.6, RR = .6, ZM = -.42, THW = 1.6, TR = .34, ZT = .9, tilt = !!C.tilt;
+  const holes = [p => capsule(p, -HW, HW, RR, -ZM)]; if (tilt) holes.push(p => capsule(p, -THW, THW, TR, -ZT));
+  const S = Stage(host, "machined", holes, { depth: .44, fitH: tilt ? 1.75 : 1.15, fitW: 3.7, el: 54, lz: tilt ? .25 : ZM });
+  const P = Puck(S, RR - .08, .5); P.g.position.set(0, S.FY + .304, ZM);
+  const P2 = tilt ? Puck(S, TR - .05, .34) : null; if (P2) P2.g.position.set(0, S.FY + .2, ZT);
+  const XL = -HW, XR = HW, px = v => XL + v * (XR - XL), TL = -THW, TRx = THW;
+  // daylight under the slats
+  const sky = canvasTex(8, 128); { const g = sky.g, gr = g.createLinearGradient(0, 0, 0, 128); [[0, "#9cc4ee"], [.6, "#e4effa"], [1, "#fff1dc"]].forEach(([t, c]) => gr.addColorStop(t, c)); g.fillStyle = gr; g.fillRect(0, 0, 8, 128); sky.t.needsUpdate = true; }
+  const skyM = new T.MeshBasicMaterial({ map: sky.t, toneMapped: false }); const skyP = new T.Mesh(new T.PlaneGeometry(2 * HW + 2 * RR - .1, 2 * RR - .1), skyM); skyP.rotation.x = -Math.PI / 2; skyP.position.set(0, S.FY + .006, ZM); S.sc.add(skyP);
+  const slatM = new T.MeshPhysicalMaterial({ color: 0xe4e5e8, roughness: .35, metalness: .3, clearcoat: .5, envMapIntensity: 1 });
+  const NS = 30, slats = []; for (let i = 0; i < NS; i++) { const m = new T.Mesh(new T.BoxGeometry(.2, .018, 2 * RR - .22), slatM); m.castShadow = m.receiveShadow = true; m.position.set(XL - RR + .12 + i * ((2 * HW + 2 * RR - .24) / (NS - 1)), S.FY + .16, ZM); S.sc.add(m); slats.push(m); }
+  const st = { pos: 0, target: 0, tilt: 0, tiltTarget: 0, moving: 0 }; let knob = 0, tk = 0, vis = -1, vt = -1, drag = 0, hold = 0, shown = null;
+  S.redraw = () => { shown = null; S.kick(); };
+  S.update = (dt, now) => {
+    if (drag !== 1) knob += (st.target - knob) * Math.min(1, dt * 14); if (drag !== 2) tk += (st.tiltTarget - tk) * Math.min(1, dt * 14);
+    if (vis < 0) vis = st.pos; if (vt < 0) vt = st.tilt;
+    const dv = st.pos - vis; if (Math.abs(dv) > 1e-4) vis += Math.sign(dv) * Math.min(Math.abs(dv), Math.max(.18, Math.abs(dv) * 2.5) * dt);
+    const dtl = st.tilt - vt; if (Math.abs(dtl) > 1e-4) vt += Math.sign(dtl) * Math.min(Math.abs(dtl), Math.max(.5, Math.abs(dtl) * 4) * dt);
+    let pb = P.step(dt, now); P.g.position.x = px(knob); P.g.position.y = S.FY + .304 + P.press; P.spin.rotation.y = -P.g.position.x / P.R;
+    if (P2) { pb = P2.step(dt, now) || pb; P2.g.position.x = TL + tk * (TRx - TL); P2.g.position.y = S.FY + .2 + P2.press; P2.spin.rotation.y = -P2.g.position.x / P2.R; }
+    // slats hang right of the actual position; angle from the tilt (closed = steep)
+    const edge = px(vis), ang = lerp(1.38, .1, tilt ? vt : 1);
+    for (const m of slats) { const hang = m.position.x > edge - .02; m.visible = hang; m.rotation.z = ang; }
+    const light = lerp(.35, 1, vis) * (tilt ? lerp(.55, 1, vt) : 1); skyM.color.setScalar(light);
+    const c = S.day ? 0xfff1d6 : BLUE; S.seams[0].color.set(c); S.seams[0].opacity = .7 * vis; P.glow(c, .3 + .8 * vis); if (P2) { S.seams[1].color.set(c); S.seams[1].opacity = .5 * vt; P2.glow(c, .2 + .6 * vt); }
+    const k = [Math.round(knob * 100), Math.round(tk * 100), st.moving, S.day].join();
+    if (k !== shown) { shown = k; const v = Math.round(knob * 100); P.text(v + "%", st.moving > 0 ? C.upText : st.moving < 0 ? C.downText : v ? C.openText : C.closedText, "#ffffff", "rgba(255,255,255,.75)"); if (P2) P2.text(Math.round(tk * 100) + "%", C.tiltText, "#ffffff", "rgba(255,255,255,.7)"); }
+    return pb || drag || Math.abs(st.target - knob) + Math.abs(st.tiltTarget - tk) > 1e-3 || Math.abs(st.pos - vis) + Math.abs(st.tilt - vt) > 1e-4;
+  };
+  let which = 0, off = 0, grab = false;
+  const at = e => { const h = S.hit(e, 0); if (!h) return null; const isT = tilt && h.z > (ZM + ZT) / 2; return { isT, v: isT ? (h.x - TL) / (TRx - TL) : (h.x - XL) / (XR - XL), h }; };
+  const now = () => performance.now() / 1000;
+  pointer(host, {
+    down: e => { const q = at(e); if (!q) return; which = q.isT ? 2 : 1; const Pk = q.isT ? P2 : P; grab = Math.abs(q.h.x - Pk.g.position.x) < Pk.R + .05; if (grab) Pk.drop(); off = grab ? (q.isT ? tk : knob) - q.v : 0; S.kick(); },
+    start: () => { if (grab) drag = which; },
+    move: e => { if (!drag) return; const q = at(e); if (!q) return; const v = Math.round(clamp((drag === 2 ? (q.h.x - TL) / (TRx - TL) : (q.h.x - XL) / (XR - XL)) + off) * 100) / 100; if (drag === 1) { knob = v; st.target = v; } else { tk = v; st.tiltTarget = v; } hold = now() + HOLD; S.kick(); },
+    end: () => { if (!drag) return; hold = now() + HOLD; if (drag === 1) cb.value(Math.round(st.target * 100)); else cb.tilt(Math.round(st.tiltTarget * 100)); drag = 0; S.kick(); },
+    tap: e => { hold = now() + HOLD; const q = at(e); if (!q) return; const v = Math.round(clamp(q.v) * 100);
+      if (q.isT) { if (grab) { st.tiltTarget = st.tiltTarget > .5 ? 0 : 1; cb.tilt(Math.round(st.tiltTarget * 100)); } else { st.tiltTarget = v / 100; cb.tilt(v); } }
+      else { if (grab) cb.toggle(); else { st.target = v / 100; cb.value(v); } } S.kick(); },
+    cancel: () => { drag = 0; }
+  });
+  host.addEventListener("keydown", e => { let d = 0; if (e.key === "ArrowRight" || e.key === "ArrowUp") d = .1; else if (e.key === "ArrowLeft" || e.key === "ArrowDown") d = -.1;
+    if (d) { e.preventDefault(); hold = now() + HOLD; if (e.shiftKey && tilt) { st.tiltTarget = Math.round(clamp(st.tiltTarget + d) * 10) / 10; cb.tilt(Math.round(st.tiltTarget * 100)); } else { st.target = Math.round(clamp(st.target + d) * 10) / 10; cb.value(Math.round(st.target * 100)); } S.kick(); } });
+  return { S, theme: d => { S.theme(d); P.theme(d); if (P2) P2.theme(d); slatM.color.set(d ? 0xf0f1f3 : 0xc9cbd0); shown = null; S.kick(); },
+    set(s) { if (s.pos != null) st.pos = s.pos; if (s.tilt != null) st.tilt = s.tilt; if (s.moving != null) st.moving = s.moving; if (!drag && now() >= hold) { if (s.target != null) st.target = s.target; if (s.tilt != null) st.tiltTarget = s.tilt; } S.kick(); },
+    destroy: () => S.destroy() };
 }
 
 // ---------------------------------------------------------------------------
@@ -570,13 +625,64 @@ function GelButtons(host, C, cb) {
   return { S, theme() {}, set(s) { if (s.active != null && s.active !== act) { act = s.active; S.kick(); } }, destroy: () => S.destroy() };
 }
 
+// Gel venetian blind: soft gel slats that tilt, plus a small gel slider for the slat angle
+function GelBlind(host, C, cb) {
+  const X0 = -3.0, X1 = .9, ZT = -1.25, H = 2.5, W = X1 - X0, XC = (X0 + X1) / 2, tilt = !!C.tilt;
+  const TX0 = 1.45, TX1 = 2.95, TZ = .95, TRr = .22;
+  const holes = [p => rrect(p, X0, -H / 2, X1, H / 2, .22)]; if (tilt) holes.push(p => capsule(p, TX0 + TRr, TX1 - TRr, TRr, -TZ));
+  const S = Stage(host, "gel", holes, { depth: .34, fitH: 1.75, fitW: 3.55, el: 52, lz: .05, cx: -.15 });
+  const sky = document.createElement("canvas"); sky.width = 8; sky.height = 256; { const g = sky.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 256); [[0, "#9cc4ee"], [.55, "#e4effa"], [1, "#fff1dc"]].forEach(([t, c]) => gr.addColorStop(t, c)); g.fillStyle = gr; g.fillRect(0, 0, 8, 256); }
+  const skyT = new T.CanvasTexture(sky); skyT.encoding = T.sRGBEncoding; const skyM = new T.MeshBasicMaterial({ map: skyT, toneMapped: false });
+  const skyP = new T.Mesh(new T.PlaneGeometry(W, H), skyM); skyP.rotation.x = -Math.PI / 2; skyP.position.set(XC, S.FY + .004, 0); S.sc.add(skyP);
+  const PITCH = .2, NS = Math.ceil(H / PITCH) + 1, tc = new T.Color();
+  const slatG = new T.CapsuleGeometry(.085, W - .34, 6, 18); slatG.rotateZ(Math.PI / 2);
+  const slats = []; for (let i = 0; i < NS; i++) { gradAt(.12 + .18 * i / NS, tc); const m = new T.Mesh(slatG, gelM({ color: tc.clone(), emissive: 0xff5a00, emissiveIntensity: 0 })); m.castShadow = true; m.scale.set(1, .38, 1.15); m.position.set(XC, S.FY + .2, ZT + .1 + i * PITCH); S.sc.add(m); slats.push(m); }
+  const railM = gelM({ color: 0xf0560c, emissive: 0xff5a00, emissiveIntensity: .6 }); const rail = new T.Mesh(new T.CapsuleGeometry(.12, W - .3, 6, 18).rotateZ(Math.PI / 2), railM); rail.castShadow = true; rail.scale.set(1, .7, 1); rail.position.set(XC, S.FY + .22, 0); S.sc.add(rail);
+  const lights = [0, 1, 2].map(() => { const l = new T.PointLight(0xff6a12, 0, 2.2, 2); S.sc.add(l); return l; }); const caus = S.caustic();
+  const txt = S.engrave(2.2, 1.3, new T.Vector3(2.2, .004, tilt ? -.45 : .1));
+  let tube = null, tcx, tcy, tcz, tnx, tnz, tlab;
+  if (tilt) { const N = 50; tube = Tube(S, N, 22, gelM({ vertexColors: true, emissive: 0xffffff, emissiveMap: emisTex(), emissiveIntensity: .8 })); tube.colorBy(gradAt); tube.N = N;
+    tcx = new Float32Array(N); tcy = new Float32Array(N); tcz = new Float32Array(N).fill(TZ); tnx = new Float32Array(N); tnz = new Float32Array(N).fill(1);
+    tlab = S.engrave(1.6, .32, new T.Vector3((TX0 + TX1) / 2, .004, TZ + .42)); tlab.write([[C.tiltText, 130, 150]]); }
+  const st = { pos: 0, target: 0, tilt: 0, tiltTarget: 0, moving: 0 }; let vis = -1, vt = -1, tg = 0, drag = 0, hold = 0, shown = "";
+  S.update = (dt) => {
+    if (vis < 0) vis = drag === 1 ? st.target : st.pos; if (vt < 0) vt = st.tilt;
+    const goal = drag === 1 ? st.target : st.pos, d = goal - vis; if (Math.abs(d) > 1e-4) vis += d * Math.min(1, dt * (drag === 1 ? 18 : 5));
+    const gt = drag === 2 ? st.tiltTarget : st.tilt, d2 = gt - vt; if (Math.abs(d2) > 1e-4) vt += d2 * Math.min(1, dt * (drag === 2 ? 18 : 6));
+    tg += ((drag === 2 ? st.tiltTarget : st.tiltTarget) - tg) * Math.min(1, dt * 14);
+    const zb = ZT + (1 - vis) * H, ang = lerp(1.25, .12, tilt ? vt : 1);
+    slats.forEach(m => { m.visible = m.position.z < zb - .08 && vis < .995; m.rotation.x = ang; });
+    rail.visible = vis < .995; rail.position.z = Math.max(ZT + .1, zb - .02);
+    lights.forEach((l, i) => { l.position.set(X0 + W * (i + 1) / 4, S.FY + .35, rail.position.z); l.intensity = 1.6 * (1 - vis * .6); });
+    caus.position.set(XC, S.FY + .006, rail.position.z + .25); caus.scale.set(W * 1.1, .7, 1); caus.material.opacity = .32;
+    const light = (.5 + .5 * vis) * (tilt ? lerp(.7, 1, vt) : 1); skyM.color.setScalar(light); S.level(.15 + .85 * vis * (tilt ? lerp(.6, 1, vt) : 1));
+    if (tube) { const N = tube.N, L = .36 + tg * (TX1 - TX0 - .44); for (let i = 0; i < N; i++) { const u = i / (N - 1); tcx[i] = TX0 + .04 + u * L; tcy[i] = S.FY + .16; } tube.set(tcx, tcy, tcz, tnx, tnz, .36, .26, null); }
+    const tv = Math.round((drag === 1 ? st.target : st.target) * 100), k = tv + "|" + st.moving + "|" + Math.round(tg * 100);
+    if (k !== shown) { shown = k; txt.write([[tv + "%", 330, 360], [st.moving > 0 ? C.upText : st.moving < 0 ? C.downText : tv ? C.openText : C.closedText, 96, 500]]); }
+    return !!drag || Math.abs(goal - vis) + Math.abs(gt - vt) + Math.abs(st.tiltTarget - tg) > 1e-4;
+  };
+  const at = e => { const h = S.hit(e, S.FY + .2); if (!h) return null; if (tilt && h.x > X1 + .25 && h.z > TZ - .5) return { isT: true, v: clamp((h.x - TX0 - .2) / (TX1 - TX0 - .4)) }; return { isT: false, v: clamp(1 - (h.z - ZT) / H) }; };
+  const now = () => performance.now() / 1000;
+  pointer(host, {
+    down: e => { const q = at(e); if (!q) return; drag = 0; host._q = q; S.kick(); },
+    start: () => { const q = host._q; if (!q) return; drag = q.isT ? 2 : (Math.abs(q.v - vis) < .2 ? 1 : 0); },
+    move: e => { if (!drag) return; const q = at(e); if (!q) return; if (drag === 1 && !q.isT) st.target = Math.round(q.v * 100) / 100; if (drag === 2) st.tiltTarget = Math.round(q.v * 100) / 100; hold = now() + HOLD; S.kick(); },
+    end: () => { if (!drag) return; hold = now() + HOLD; if (drag === 1) cb.value(Math.round(st.target * 100)); else cb.tilt(Math.round(st.tiltTarget * 100)); drag = 0; S.kick(); },
+    tap: e => { const q = at(e); if (!q) return; hold = now() + HOLD; let v = q.v; if (v < .03) v = 0; if (v > .97) v = 1; if (q.isT) { st.tiltTarget = Math.round(v * 100) / 100; cb.tilt(Math.round(v * 100)); } else { st.target = Math.round(v * 100) / 100; cb.value(Math.round(v * 100)); } S.kick(); },
+    cancel: () => { drag = 0; }
+  });
+  host.addEventListener("keydown", e => { let d = 0; if (e.key === "ArrowUp" || e.key === "ArrowRight") d = .1; else if (e.key === "ArrowDown" || e.key === "ArrowLeft") d = -.1;
+    if (d) { e.preventDefault(); hold = now() + HOLD; if (e.shiftKey && tilt) { st.tiltTarget = Math.round(clamp(st.tiltTarget + d) * 10) / 10; cb.tilt(Math.round(st.tiltTarget * 100)); } else { st.target = Math.round(clamp(st.target + d) * 10) / 10; cb.value(Math.round(st.target * 100)); } S.kick(); } });
+  return { S, theme() {}, set(s) { if (s.pos != null) st.pos = s.pos; if (s.tilt != null) st.tilt = s.tilt; if (s.moving != null) st.moving = s.moving; if (!drag && now() >= hold) { if (s.target != null) st.target = s.target; if (s.tilt != null) st.tiltTarget = s.tilt; } S.kick(); }, destroy: () => S.destroy() };
+}
+
 // ---------------------------------------------------------------------------
 // Visual editor (uses Home Assistant's ha-form)
 // ---------------------------------------------------------------------------
 const ED = {
-  en: { entity: "Entity", entities: "Entities", style: "Style", theme: "Day / night (machined)", name: "Name", height: "Height of the 3D area (px)", step: "Step", on_text: "Text when on", off_text: "Text when off", sub_text: "Text under the value",
+  en: { entity: "Entity", entities: "Entities", style: "Style", theme: "Day / night (machined)", name: "Name", height: "Height of the 3D area (px)", step: "Step", on_text: "Text when on", off_text: "Text when off", sub_text: "Text under the value", variant: "Type", shutter: "Roller shutter", blind: "Venetian blind",
     machined: "Machined", gel: "Gel", auto: "Follow the sun", system: "Follow dark mode", day: "Always day", night: "Always night" },
-  de: { entity: "Entität", entities: "Entitäten", style: "Stil", theme: "Tag / Nacht (Machined)", name: "Name", height: "Höhe des 3D-Bereichs (px)", step: "Schrittweite", on_text: "Text wenn an", off_text: "Text wenn aus", sub_text: "Text unter dem Wert",
+  de: { entity: "Entität", entities: "Entitäten", style: "Stil", theme: "Tag / Nacht (Machined)", name: "Name", height: "Höhe des 3D-Bereichs (px)", step: "Schrittweite", on_text: "Text wenn an", off_text: "Text wenn aus", sub_text: "Text unter dem Wert", variant: "Art", shutter: "Rollladen", blind: "Jalousie",
     machined: "Machined (Werkstück)", gel: "Gel (Gelee)", auto: "Folgt der Sonne", system: "Folgt dem Dunkelmodus", day: "Immer Tag", night: "Immer Nacht" }
 };
 const DOMAINS = {
@@ -606,6 +712,7 @@ class TactileEditor extends HTMLElement {
     if (tag === "tactile-dial-card") extra.push({ name: "step", selector: { number: { min: .1, max: 10, step: .1, mode: "box" } } });
     if (tag === "tactile-switch-card") extra.push({ name: "on_text", selector: { text: {} } }, { name: "off_text", selector: { text: {} } });
     if (tag === "tactile-slider-card") extra.push({ name: "sub_text", selector: { text: {} } });
+    if (tag === "tactile-cover-card") extra.push({ name: "variant", selector: sel(["shutter", "blind"]) });
     s.push({ type: "grid", name: "", schema: extra });
     return s;
   }
@@ -632,8 +739,8 @@ if (!customElements.get("tactile-controls-editor")) customElements.define("tacti
 // Lovelace cards
 // ---------------------------------------------------------------------------
 const I18N = {
-  en: { off: "OFF", on: "ON", heating: "HEATING", cooling: "COOLING", idle: "IDLE", volume: "VOLUME", bright: "BRIGHT", open: "OPEN", closed: "CLOSED", up: "OPENING", down: "CLOSING", unavailable: "unavailable", s_off: "off", s_on: "on", s_open: "% open", s_closed: "closed", s_opening: "opening", s_closing: "closing", s_vol: "Volume ", s_heat: "heating", s_cool: "cooling", s_idle: "idle", nogl: "3D is not available in this browser" },
-  de: { off: "AUS", on: "AN", heating: "HEIZT", cooling: "KÜHLT", idle: "BEREIT", volume: "LAUTSTÄRKE", bright: "HELL", open: "OFFEN", closed: "ZU", up: "FÄHRT HOCH", down: "FÄHRT RUNTER", unavailable: "nicht verfügbar", s_off: "aus", s_on: "an", s_open: " % offen", s_closed: "geschlossen", s_opening: "fährt hoch", s_closing: "fährt runter", s_vol: "Lautstärke ", s_heat: "heizt", s_cool: "kühlt", s_idle: "bereit", nogl: "3D ist in diesem Browser nicht verfügbar" }
+  en: { off: "OFF", on: "ON", heating: "HEATING", cooling: "COOLING", idle: "IDLE", volume: "VOLUME", bright: "BRIGHT", open: "OPEN", closed: "CLOSED", up: "OPENING", down: "CLOSING", unavailable: "unavailable", s_off: "off", s_on: "on", s_open: "% open", s_closed: "closed", s_opening: "opening", s_closing: "closing", s_vol: "Volume ", s_heat: "heating", s_cool: "cooling", s_idle: "idle", nogl: "3D is not available in this browser", slats: "SLATS", s_slats: "slats" },
+  de: { off: "AUS", on: "AN", heating: "HEIZT", cooling: "KÜHLT", idle: "BEREIT", volume: "LAUTSTÄRKE", bright: "HELL", open: "OFFEN", closed: "ZU", up: "FÄHRT HOCH", down: "FÄHRT RUNTER", unavailable: "nicht verfügbar", s_off: "aus", s_on: "an", s_open: " % offen", s_closed: "geschlossen", s_opening: "fährt hoch", s_closing: "fährt runter", s_vol: "Lautstärke ", s_heat: "heizt", s_cool: "kühlt", s_idle: "bereit", nogl: "3D ist in diesem Browser nicht verfügbar", slats: "LAMELLEN", s_slats: "Lamellen" }
 };
 const CSS = `
 :host { display: block; }
@@ -768,17 +875,23 @@ class TactileSliderCard extends TactileBase {
 }
 
 class TactileCoverCard extends TactileBase {
-  defaultHeight() { return 190; }
+  variant() { const v = this._c.variant; if (v === "blind" || v === "shutter") return v; const s = this.state(); return s && (s.attributes.supported_features & 128) ? "blind" : "shutter"; }
+  defaultHeight() { return this.variant() === "blind" && this.hasTilt() ? 240 : 190; }
+  hasTilt() { const s = this.state(); return !!(s && (s.attributes.supported_features & 128)); }
   role() { return "slider"; }
   create(host, style) {
-    const C = { openText: this.t("open"), closedText: this.t("closed"), upText: this.t("up"), downText: this.t("down") }, id = this._c.entity;
+    const C = { openText: this.t("open"), closedText: this.t("closed"), upText: this.t("up"), downText: this.t("down"), tiltText: this.t("slats"), tilt: this.hasTilt() }, id = this._c.entity;
     const cb = { value: v => { const s = this.state(); if (s && (s.attributes.supported_features & 4)) this.call("cover", "set_cover_position", { entity_id: id, position: v }); else this.call("cover", v >= 50 ? "open_cover" : "close_cover", { entity_id: id }); },
+      tilt: v => this.call("cover", "set_cover_tilt_position", { entity_id: id, tilt_position: v }),
       toggle: () => this.call("cover", "toggle", { entity_id: id }) };
+    if (this.variant() === "blind") return style === "gel" ? GelBlind(host, C, cb) : MachinedBlind(host, C, cb);
     return style === "gel" ? GelCover(host, C, cb) : MachinedRail(host, "cover", C, cb);
   }
   read() { const s = this.state(), a = s.attributes, p = typeof a.current_position === "number" ? a.current_position : (s.state === "closed" ? 0 : 100), mv = s.state === "opening" ? 1 : s.state === "closing" ? -1 : 0;
+    const tl = typeof a.current_tilt_position === "number" ? a.current_tilt_position : null;
     this._stage.setAttribute("aria-valuenow", p);
-    return { set: { pos: p / 100, target: p / 100, moving: mv }, text: mv > 0 ? this.t("s_opening") : mv < 0 ? this.t("s_closing") : p ? p + this.t("s_open") : this.t("s_closed"), dim: !p && !mv }; }
+    const set = { pos: p / 100, target: p / 100, moving: mv }; if (tl != null) set.tilt = tl / 100;
+    return { set, text: mv > 0 ? this.t("s_opening") : mv < 0 ? this.t("s_closing") : (p ? p + this.t("s_open") : this.t("s_closed")) + (tl != null && this.variant() === "blind" ? " · " + this.t("s_slats") + " " + tl + " %" : ""), dim: !p && !mv }; }
   static getStubConfig(h) { return { entity: Object.keys(h.states).find(e => e.startsWith("cover.")) || "cover.example", style: "machined" }; }
 }
 

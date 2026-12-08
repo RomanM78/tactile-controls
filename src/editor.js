@@ -2,9 +2,9 @@
 // Visual editor (uses Home Assistant's ha-form)
 // ---------------------------------------------------------------------------
 const ED = {
-  en: { entity: "Entity", entities: "Entities", style: "Style", theme: "Day / night (machined)", name: "Name", height: "Height of the 3D area (px)", step: "Step", on_text: "Text when on", off_text: "Text when off", sub_text: "Text under the value",
+  en: { entity: "Entity", entities: "Entities", style: "Style", theme: "Day / night (machined)", name: "Name", height: "Height of the 3D area (px)", step: "Step", on_text: "Text when on", off_text: "Text when off", sub_text: "Text under the value", variant: "Type", shutter: "Roller shutter", blind: "Venetian blind",
     machined: "Machined", gel: "Gel", auto: "Follow the sun", system: "Follow dark mode", day: "Always day", night: "Always night" },
-  de: { entity: "Entität", entities: "Entitäten", style: "Stil", theme: "Tag / Nacht (Machined)", name: "Name", height: "Höhe des 3D-Bereichs (px)", step: "Schrittweite", on_text: "Text wenn an", off_text: "Text wenn aus", sub_text: "Text unter dem Wert",
+  de: { entity: "Entität", entities: "Entitäten", style: "Stil", theme: "Tag / Nacht (Machined)", name: "Name", height: "Höhe des 3D-Bereichs (px)", step: "Schrittweite", on_text: "Text wenn an", off_text: "Text wenn aus", sub_text: "Text unter dem Wert", variant: "Art", shutter: "Rollladen", blind: "Jalousie",
     machined: "Machined (Werkstück)", gel: "Gel (Gelee)", auto: "Folgt der Sonne", system: "Folgt dem Dunkelmodus", day: "Immer Tag", night: "Immer Nacht" }
 };
 const DOMAINS = {
@@ -34,6 +34,7 @@ class TactileEditor extends HTMLElement {
     if (tag === "tactile-dial-card") extra.push({ name: "step", selector: { number: { min: .1, max: 10, step: .1, mode: "box" } } });
     if (tag === "tactile-switch-card") extra.push({ name: "on_text", selector: { text: {} } }, { name: "off_text", selector: { text: {} } });
     if (tag === "tactile-slider-card") extra.push({ name: "sub_text", selector: { text: {} } });
+    if (tag === "tactile-cover-card") extra.push({ name: "variant", selector: sel(["shutter", "blind"]) });
     s.push({ type: "grid", name: "", schema: extra });
     return s;
   }

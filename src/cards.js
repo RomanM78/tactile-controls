@@ -2,8 +2,8 @@
 // Lovelace cards
 // ---------------------------------------------------------------------------
 const I18N = {
-  en: { off: "OFF", on: "ON", heating: "HEATING", cooling: "COOLING", idle: "IDLE", volume: "VOLUME", bright: "BRIGHT", open: "OPEN", closed: "CLOSED", up: "OPENING", down: "CLOSING", unavailable: "unavailable", s_off: "off", s_on: "on", s_open: "% open", s_closed: "closed", s_opening: "opening", s_closing: "closing", s_vol: "Volume ", s_heat: "heating", s_cool: "cooling", s_idle: "idle", nogl: "3D is not available in this browser" },
-  de: { off: "AUS", on: "AN", heating: "HEIZT", cooling: "KÜHLT", idle: "BEREIT", volume: "LAUTSTÄRKE", bright: "HELL", open: "OFFEN", closed: "ZU", up: "FÄHRT HOCH", down: "FÄHRT RUNTER", unavailable: "nicht verfügbar", s_off: "aus", s_on: "an", s_open: " % offen", s_closed: "geschlossen", s_opening: "fährt hoch", s_closing: "fährt runter", s_vol: "Lautstärke ", s_heat: "heizt", s_cool: "kühlt", s_idle: "bereit", nogl: "3D ist in diesem Browser nicht verfügbar" }
+  en: { off: "OFF", on: "ON", heating: "HEATING", cooling: "COOLING", idle: "IDLE", volume: "VOLUME", bright: "BRIGHT", open: "OPEN", closed: "CLOSED", up: "OPENING", down: "CLOSING", unavailable: "unavailable", s_off: "off", s_on: "on", s_open: "% open", s_closed: "closed", s_opening: "opening", s_closing: "closing", s_vol: "Volume ", s_heat: "heating", s_cool: "cooling", s_idle: "idle", nogl: "3D is not available in this browser", slats: "SLATS", s_slats: "slats" },
+  de: { off: "AUS", on: "AN", heating: "HEIZT", cooling: "KÜHLT", idle: "BEREIT", volume: "LAUTSTÄRKE", bright: "HELL", open: "OFFEN", closed: "ZU", up: "FÄHRT HOCH", down: "FÄHRT RUNTER", unavailable: "nicht verfügbar", s_off: "aus", s_on: "an", s_open: " % offen", s_closed: "geschlossen", s_opening: "fährt hoch", s_closing: "fährt runter", s_vol: "Lautstärke ", s_heat: "heizt", s_cool: "kühlt", s_idle: "bereit", nogl: "3D ist in diesem Browser nicht verfügbar", slats: "LAMELLEN", s_slats: "Lamellen" }
 };
 const CSS = `
 :host { display: block; }
@@ -138,17 +138,23 @@ class TactileSliderCard extends TactileBase {
 }
 
 class TactileCoverCard extends TactileBase {
-  defaultHeight() { return 190; }
+  variant() { const v = this._c.variant; if (v === "blind" || v === "shutter") return v; const s = this.state(); return s && (s.attributes.supported_features & 128) ? "blind" : "shutter"; }
+  defaultHeight() { return this.variant() === "blind" && this.hasTilt() ? 240 : 190; }
+  hasTilt() { const s = this.state(); return !!(s && (s.attributes.supported_features & 128)); }
   role() { return "slider"; }
   create(host, style) {
-    const C = { openText: this.t("open"), closedText: this.t("closed"), upText: this.t("up"), downText: this.t("down") }, id = this._c.entity;
+    const C = { openText: this.t("open"), closedText: this.t("closed"), upText: this.t("up"), downText: this.t("down"), tiltText: this.t("slats"), tilt: this.hasTilt() }, id = this._c.entity;
     const cb = { value: v => { const s = this.state(); if (s && (s.attributes.supported_features & 4)) this.call("cover", "set_cover_position", { entity_id: id, position: v }); else this.call("cover", v >= 50 ? "open_cover" : "close_cover", { entity_id: id }); },
+      tilt: v => this.call("cover", "set_cover_tilt_position", { entity_id: id, tilt_position: v }),
       toggle: () => this.call("cover", "toggle", { entity_id: id }) };
+    if (this.variant() === "blind") return style === "gel" ? GelBlind(host, C, cb) : MachinedBlind(host, C, cb);
     return style === "gel" ? GelCover(host, C, cb) : MachinedRail(host, "cover", C, cb);
   }
   read() { const s = this.state(), a = s.attributes, p = typeof a.current_position === "number" ? a.current_position : (s.state === "closed" ? 0 : 100), mv = s.state === "opening" ? 1 : s.state === "closing" ? -1 : 0;
+    const tl = typeof a.current_tilt_position === "number" ? a.current_tilt_position : null;
     this._stage.setAttribute("aria-valuenow", p);
-    return { set: { pos: p / 100, target: p / 100, moving: mv }, text: mv > 0 ? this.t("s_opening") : mv < 0 ? this.t("s_closing") : p ? p + this.t("s_open") : this.t("s_closed"), dim: !p && !mv }; }
+    const set = { pos: p / 100, target: p / 100, moving: mv }; if (tl != null) set.tilt = tl / 100;
+    return { set, text: mv > 0 ? this.t("s_opening") : mv < 0 ? this.t("s_closing") : (p ? p + this.t("s_open") : this.t("s_closed")) + (tl != null && this.variant() === "blind" ? " · " + this.t("s_slats") + " " + tl + " %" : ""), dim: !p && !mv }; }
   static getStubConfig(h) { return { entity: Object.keys(h.states).find(e => e.startsWith("cover.")) || "cover.example", style: "machined" }; }
 }
 

@@ -216,3 +216,54 @@ function GelButtons(host, C, cb) {
   host.addEventListener("keydown", e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) { e.preventDefault(); act = ((act < 0 ? 0 : act) + k + n) % n; S.kick(); } else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); press(act < 0 ? 0 : act); } });
   return { S, theme() {}, set(s) { if (s.active != null && s.active !== act) { act = s.active; S.kick(); } }, destroy: () => S.destroy() };
 }
+
+// Gel venetian blind: soft gel slats that tilt, plus a small gel slider for the slat angle
+function GelBlind(host, C, cb) {
+  const X0 = -3.0, X1 = .9, ZT = -1.25, H = 2.5, W = X1 - X0, XC = (X0 + X1) / 2, tilt = !!C.tilt;
+  const TX0 = 1.45, TX1 = 2.95, TZ = .95, TRr = .22;
+  const holes = [p => rrect(p, X0, -H / 2, X1, H / 2, .22)]; if (tilt) holes.push(p => capsule(p, TX0 + TRr, TX1 - TRr, TRr, -TZ));
+  const S = Stage(host, "gel", holes, { depth: .34, fitH: 1.75, fitW: 3.55, el: 52, lz: .05, cx: -.15 });
+  const sky = document.createElement("canvas"); sky.width = 8; sky.height = 256; { const g = sky.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 256); [[0, "#9cc4ee"], [.55, "#e4effa"], [1, "#fff1dc"]].forEach(([t, c]) => gr.addColorStop(t, c)); g.fillStyle = gr; g.fillRect(0, 0, 8, 256); }
+  const skyT = new T.CanvasTexture(sky); skyT.encoding = T.sRGBEncoding; const skyM = new T.MeshBasicMaterial({ map: skyT, toneMapped: false });
+  const skyP = new T.Mesh(new T.PlaneGeometry(W, H), skyM); skyP.rotation.x = -Math.PI / 2; skyP.position.set(XC, S.FY + .004, 0); S.sc.add(skyP);
+  const PITCH = .2, NS = Math.ceil(H / PITCH) + 1, tc = new T.Color();
+  const slatG = new T.CapsuleGeometry(.085, W - .34, 6, 18); slatG.rotateZ(Math.PI / 2);
+  const slats = []; for (let i = 0; i < NS; i++) { gradAt(.12 + .18 * i / NS, tc); const m = new T.Mesh(slatG, gelM({ color: tc.clone(), emissive: 0xff5a00, emissiveIntensity: 0 })); m.castShadow = true; m.scale.set(1, .38, 1.15); m.position.set(XC, S.FY + .2, ZT + .1 + i * PITCH); S.sc.add(m); slats.push(m); }
+  const railM = gelM({ color: 0xf0560c, emissive: 0xff5a00, emissiveIntensity: .6 }); const rail = new T.Mesh(new T.CapsuleGeometry(.12, W - .3, 6, 18).rotateZ(Math.PI / 2), railM); rail.castShadow = true; rail.scale.set(1, .7, 1); rail.position.set(XC, S.FY + .22, 0); S.sc.add(rail);
+  const lights = [0, 1, 2].map(() => { const l = new T.PointLight(0xff6a12, 0, 2.2, 2); S.sc.add(l); return l; }); const caus = S.caustic();
+  const txt = S.engrave(2.2, 1.3, new T.Vector3(2.2, .004, tilt ? -.45 : .1));
+  let tube = null, tcx, tcy, tcz, tnx, tnz, tlab;
+  if (tilt) { const N = 50; tube = Tube(S, N, 22, gelM({ vertexColors: true, emissive: 0xffffff, emissiveMap: emisTex(), emissiveIntensity: .8 })); tube.colorBy(gradAt); tube.N = N;
+    tcx = new Float32Array(N); tcy = new Float32Array(N); tcz = new Float32Array(N).fill(TZ); tnx = new Float32Array(N); tnz = new Float32Array(N).fill(1);
+    tlab = S.engrave(1.6, .32, new T.Vector3((TX0 + TX1) / 2, .004, TZ + .42)); tlab.write([[C.tiltText, 130, 150]]); }
+  const st = { pos: 0, target: 0, tilt: 0, tiltTarget: 0, moving: 0 }; let vis = -1, vt = -1, tg = 0, drag = 0, hold = 0, shown = "";
+  S.update = (dt) => {
+    if (vis < 0) vis = drag === 1 ? st.target : st.pos; if (vt < 0) vt = st.tilt;
+    const goal = drag === 1 ? st.target : st.pos, d = goal - vis; if (Math.abs(d) > 1e-4) vis += d * Math.min(1, dt * (drag === 1 ? 18 : 5));
+    const gt = drag === 2 ? st.tiltTarget : st.tilt, d2 = gt - vt; if (Math.abs(d2) > 1e-4) vt += d2 * Math.min(1, dt * (drag === 2 ? 18 : 6));
+    tg += ((drag === 2 ? st.tiltTarget : st.tiltTarget) - tg) * Math.min(1, dt * 14);
+    const zb = ZT + (1 - vis) * H, ang = lerp(1.25, .12, tilt ? vt : 1);
+    slats.forEach(m => { m.visible = m.position.z < zb - .08 && vis < .995; m.rotation.x = ang; });
+    rail.visible = vis < .995; rail.position.z = Math.max(ZT + .1, zb - .02);
+    lights.forEach((l, i) => { l.position.set(X0 + W * (i + 1) / 4, S.FY + .35, rail.position.z); l.intensity = 1.6 * (1 - vis * .6); });
+    caus.position.set(XC, S.FY + .006, rail.position.z + .25); caus.scale.set(W * 1.1, .7, 1); caus.material.opacity = .32;
+    const light = (.5 + .5 * vis) * (tilt ? lerp(.7, 1, vt) : 1); skyM.color.setScalar(light); S.level(.15 + .85 * vis * (tilt ? lerp(.6, 1, vt) : 1));
+    if (tube) { const N = tube.N, L = .36 + tg * (TX1 - TX0 - .44); for (let i = 0; i < N; i++) { const u = i / (N - 1); tcx[i] = TX0 + .04 + u * L; tcy[i] = S.FY + .16; } tube.set(tcx, tcy, tcz, tnx, tnz, .36, .26, null); }
+    const tv = Math.round((drag === 1 ? st.target : st.target) * 100), k = tv + "|" + st.moving + "|" + Math.round(tg * 100);
+    if (k !== shown) { shown = k; txt.write([[tv + "%", 330, 360], [st.moving > 0 ? C.upText : st.moving < 0 ? C.downText : tv ? C.openText : C.closedText, 96, 500]]); }
+    return !!drag || Math.abs(goal - vis) + Math.abs(gt - vt) + Math.abs(st.tiltTarget - tg) > 1e-4;
+  };
+  const at = e => { const h = S.hit(e, S.FY + .2); if (!h) return null; if (tilt && h.x > X1 + .25 && h.z > TZ - .5) return { isT: true, v: clamp((h.x - TX0 - .2) / (TX1 - TX0 - .4)) }; return { isT: false, v: clamp(1 - (h.z - ZT) / H) }; };
+  const now = () => performance.now() / 1000;
+  pointer(host, {
+    down: e => { const q = at(e); if (!q) return; drag = 0; host._q = q; S.kick(); },
+    start: () => { const q = host._q; if (!q) return; drag = q.isT ? 2 : (Math.abs(q.v - vis) < .2 ? 1 : 0); },
+    move: e => { if (!drag) return; const q = at(e); if (!q) return; if (drag === 1 && !q.isT) st.target = Math.round(q.v * 100) / 100; if (drag === 2) st.tiltTarget = Math.round(q.v * 100) / 100; hold = now() + HOLD; S.kick(); },
+    end: () => { if (!drag) return; hold = now() + HOLD; if (drag === 1) cb.value(Math.round(st.target * 100)); else cb.tilt(Math.round(st.tiltTarget * 100)); drag = 0; S.kick(); },
+    tap: e => { const q = at(e); if (!q) return; hold = now() + HOLD; let v = q.v; if (v < .03) v = 0; if (v > .97) v = 1; if (q.isT) { st.tiltTarget = Math.round(v * 100) / 100; cb.tilt(Math.round(v * 100)); } else { st.target = Math.round(v * 100) / 100; cb.value(Math.round(v * 100)); } S.kick(); },
+    cancel: () => { drag = 0; }
+  });
+  host.addEventListener("keydown", e => { let d = 0; if (e.key === "ArrowUp" || e.key === "ArrowRight") d = .1; else if (e.key === "ArrowDown" || e.key === "ArrowLeft") d = -.1;
+    if (d) { e.preventDefault(); hold = now() + HOLD; if (e.shiftKey && tilt) { st.tiltTarget = Math.round(clamp(st.tiltTarget + d) * 10) / 10; cb.tilt(Math.round(st.tiltTarget * 100)); } else { st.target = Math.round(clamp(st.target + d) * 10) / 10; cb.value(Math.round(st.target * 100)); } S.kick(); } });
+  return { S, theme() {}, set(s) { if (s.pos != null) st.pos = s.pos; if (s.tilt != null) st.tilt = s.tilt; if (s.moving != null) st.moving = s.moving; if (!drag && now() >= hold) { if (s.target != null) st.target = s.target; if (s.tilt != null) st.tiltTarget = s.tilt; } S.kick(); }, destroy: () => S.destroy() };
+}

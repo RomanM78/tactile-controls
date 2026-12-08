@@ -3,18 +3,21 @@
 // glass lid with drop ripple, light seam
 // ---------------------------------------------------------------------------
 function Puck(S, R, H) {
-  const g = new T.Group(); S.sc.add(g);
+  const g = new T.Group(); S.sc.add(g); const spin = new T.Group(); g.add(spin);
   const ribM = new T.MeshPhysicalMaterial({ color: 0x8c8f96, roughness: .22, metalness: 1, envMapIntensity: 1.35 });
   const polM = new T.MeshPhysicalMaterial({ color: 0xb4b7be, metalness: 1, roughness: .12, envMapIntensity: 1.4 });
   const capM = new T.MeshPhysicalMaterial({ color: 0x1b1c20, roughness: .25, clearcoat: .9, clearcoatRoughness: .15 });
   const base = new T.Mesh(new T.CylinderGeometry(R - .05, R - .05, H * .22, 96), new T.MeshPhysicalMaterial({ color: 0x1d1e22, metalness: .6, roughness: .45 })); base.position.y = H * .11; base.castShadow = true; g.add(base);
-  const low = new T.Mesh(new T.TorusGeometry(R - .035, R * .015, 10, 128), polM); low.rotation.x = Math.PI / 2; low.position.y = H * .23; g.add(low);
+  const low = new T.Mesh(new T.TorusGeometry(R - .035, R * .015, 10, 128), polM); low.rotation.x = Math.PI / 2; low.position.y = H * .23; spin.add(low);
   const SH = H * .52, ribs = Math.round(R * 104), segs = ribs * 8;
   const rg = new T.CylinderGeometry(R, R, SH, segs, 1, true);
   { const P = rg.attributes.position, d = Math.min(.022, R * .016); for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), th = Math.atan2(z, x), w = .5 + .5 * Math.cos(th * ribs), rr = R - d + d * Math.pow(w, .6), l = Math.hypot(x, z) || 1; P.setX(i, x / l * rr); P.setZ(i, z / l * rr); } rg.computeVertexNormals(); }
-  const side = new T.Mesh(rg, ribM); side.position.y = H * .24 + SH / 2; side.castShadow = true; g.add(side);
+  const side = new T.Mesh(rg, ribM); side.position.y = H * .24 + SH / 2; side.castShadow = true; spin.add(side);
   const b = R * .065, fp = [new T.Vector2(R, H * .76)]; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI / 2; fp.push(new T.Vector2(R - b + Math.cos(a) * b, H - b - .02 + Math.sin(a) * b)); } fp.push(new T.Vector2(R - b - .01, H - .02));
-  const bev = new T.Mesh(new T.LatheGeometry(fp, 128), polM); bev.castShadow = true; g.add(bev);
+  const bev = new T.Mesh(new T.LatheGeometry(fp, 128), polM); bev.castShadow = true; spin.add(bev);
+  // engraved index notches on the bevel so turning is visible
+  const notchM = new T.MeshStandardMaterial({ color: 0x141518, roughness: .6 });
+  for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2, n = new T.Mesh(new T.BoxGeometry(b * 1.4, .02, .018), notchM); n.position.set(Math.cos(a) * (R - b * .55), H - .035, -Math.sin(a) * (R - b * .55)); n.rotation.y = a; spin.add(n); }
   const GR = R - b - .01;
   const cap = new T.Mesh(new T.CylinderGeometry(GR, GR, .04, 96), capM); cap.position.y = H - .045; cap.receiveShadow = true; g.add(cap);
   const face = canvasTex(512, 512), faceP = new T.Mesh(new T.CircleGeometry(GR - .01, 96), new T.MeshBasicMaterial({ map: face.t, transparent: true, toneMapped: false, depthWrite: false }));
@@ -25,7 +28,7 @@ function Puck(S, R, H) {
   const rp = canvasTex(256, 256), rpP = new T.Mesh(new T.CircleGeometry(GR, 96), new T.MeshBasicMaterial({ map: rp.t, transparent: true, depthWrite: false, toneMapped: false }));
   rpP.rotation.x = -Math.PI / 2; rpP.position.y = H - .008; rpP.renderOrder = 3; g.add(rpP);
   const under = [0, 1].map(() => { const l = new T.PointLight(AMB, 0, R * 2.2, 2); S.sc.add(l); return l; });
-  const P = { g, R, H, GR, drops: [], press: 0, pressV: 0, rip: false };
+  const P = { g, spin, R, H, GR, drops: [], press: 0, pressV: 0, rip: false };
   // Drops always start in the centre of the lid
   P.drop = () => { P.drops.push({ x: 0, y: 0, t: performance.now() / 1000 }); P.pressV -= .9; };
   P.glow = (col, lv) => under.forEach((l, i) => { l.color.set(col); l.intensity = 1.4 * lv; l.position.set(g.position.x + (i ? R * .7 : -R * .7), S.FY + .12, g.position.z + .2); });
@@ -81,7 +84,7 @@ function MachinedDial(host, C, cb) {
   S.update = (dt, now) => {
     const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n, lt = st.on ? .64 : 0, rt = ang(st.value);
     for (let i = 0; i < n; i++) { liftV += (170 * (lt - lift) - (st.on ? 11 : 20) * liftV) * h; lift += liftV * h; rotV += (180 * (rt - rot) - 16 * rotV) * h; rot += rotV * h; }
-    const pb = P.step(dt, now); P.g.position.y = -.62 + lift + P.press; mg.rotation.y = rot;
+    const pb = P.step(dt, now); P.g.position.y = -.62 + lift + P.press; mg.rotation.y = rot; P.spin.rotation.y = rot;
     const g0 = glow; glow += ((st.on ? 1 : 0) - glow) * Math.min(1, dt * 5);
     const k = [st.value, st.on, st.active, S.day, LO, HI].join(); if (k !== shown || Math.abs(g0 - glow) > .002) { shown = k; draw(); }
     const lv = glow * clamp(lift / .64) * (st.active ? 1 : .35); S.seams[0].opacity = lv; P.glow(AMB, lv * 1.6);
@@ -113,7 +116,7 @@ function MachinedRail(host, kind, C, cb) {
   const fl = canvasTex(1024, 256), flP = new T.Mesh(new T.PlaneGeometry(2 * HW + 2 * RR, 2 * RR), new T.MeshBasicMaterial({ map: fl.t, transparent: true, toneMapped: false, depthWrite: false }));
   flP.rotation.x = -Math.PI / 2; flP.position.y = S.FY + .006; S.sc.add(flP);
   const st = { on: false, pos: 0, target: 0, moving: 0 }; // pos: actual (0..1), target: knob
-  let knob = 0, drag = false, hold = 0, shown = null;
+  let knob = 0, drag = false, hold = 0, shown = null, vis = -1;
   const xFill = p => (RR + p * 2 * HW) / (2 * HW + 2 * RR) * 1024;
   const draw = () => {
     const g = fl.g, W = 1024, H = 256; g.clearRect(0, 0, W, H);
@@ -124,7 +127,7 @@ function MachinedRail(host, kind, C, cb) {
     else if (kind === "slider") { const p = st.on ? knob : 0, x1 = xFill(p);
       if (p > .005) { const gr = g.createLinearGradient(0, 0, x1, 0); gr.addColorStop(0, "rgba(255,90,10,.15)"); gr.addColorStop(1, "rgba(255,120,30," + (.35 + .6 * p).toFixed(2) + ")"); g.fillStyle = gr; g.shadowColor = "rgba(255,110,20,1)"; g.shadowBlur = 30; g.beginPath(); g.roundRect ? g.roundRect(24, 92, x1 - 24, 72, 36) : g.rect(24, 92, x1 - 24, 72); g.fill(); }
       const v = Math.round(p * 100); P.text(v ? v + "%" : (C.offText || "AUS"), v ? (C.sub || "") : "", v ? "#ffffff" : "#9fc4ff", v ? "rgba(255,255,255,.75)" : "rgba(150,190,255,.8)"); }
-    else { const x1 = xFill(st.pos), day = S.day;
+    else { const x1 = xFill(vis), day = S.day;
       g.save(); g.beginPath(); g.roundRect ? g.roundRect(18, 84, W - 36, 88, 44) : g.rect(18, 84, W - 36, 88); g.clip();
       const sk = g.createLinearGradient(0, 84, 0, 172); (day ? ["#7fb0e6", "#dcebf9", "#fff1d6"] : ["#0b1430", "#2a4a85", "#b07a4a"]).forEach((c, i) => sk.addColorStop(i / 2, c)); g.fillStyle = sk; g.fillRect(0, 0, x1, H);
       for (let x = x1; x < W; x += 14) { const gr = g.createLinearGradient(x, 0, x + 14, 0); gr.addColorStop(0, day ? "#d9dbdf" : "#6c6f76"); gr.addColorStop(.7, day ? "#aeb1b7" : "#45474d"); gr.addColorStop(1, day ? "#7d8088" : "#2b2c31"); g.fillStyle = gr; g.fillRect(x, 0, 14, H); }
@@ -136,12 +139,13 @@ function MachinedRail(host, kind, C, cb) {
   S.update = (dt, now) => {
     const tg = kind === "switch" ? (drag ? knob : st.on ? 1 : 0) : kind === "slider" ? (st.on ? st.target : 0) : st.target;
     if (!drag) knob += (tg - knob) * Math.min(1, dt * 14);
-    const pb = P.step(dt, now); P.g.position.x = px(knob); P.g.position.y = S.FY + .304 + P.press;
-    const k = [Math.round(knob * 100), st.on, Math.round(st.pos * 100), st.moving, S.day].join(); if (k !== shown) { shown = k; draw(); }
+    if (vis < 0) vis = st.pos; const dv = st.pos - vis; if (Math.abs(dv) > 1e-4) vis += Math.sign(dv) * Math.min(Math.abs(dv), Math.max(.18, Math.abs(dv) * 2.5) * dt);
+    const pb = P.step(dt, now); P.g.position.x = px(knob); P.g.position.y = S.FY + .304 + P.press; P.spin.rotation.y = -P.g.position.x / P.R;
+    const k = [Math.round(knob * 100), st.on, Math.round(vis * 1000), st.moving, S.day].join(); if (k !== shown) { shown = k; draw(); }
     if (kind === "switch") { const lv = st.on ? 1 : .35; S.seams[0].color.set(st.on ? AMB : BLUE); S.seams[0].opacity = .9 * lv; P.glow(st.on ? AMB : BLUE, lv); }
     else if (kind === "slider") { const lv = st.on ? knob : 0; S.seams[0].color.set(AMB); S.seams[0].opacity = .8 * lv; P.glow(AMB, .4 + lv); }
-    else { const c = S.day ? 0xfff1d6 : BLUE; S.seams[0].color.set(c); S.seams[0].opacity = .7 * st.pos; P.glow(c, .3 + .8 * st.pos); }
-    return pb || drag || Math.abs(tg - knob) > 1e-3;
+    else { const c = S.day ? 0xfff1d6 : BLUE; S.seams[0].color.set(c); S.seams[0].opacity = .7 * vis; P.glow(c, .3 + .8 * vis); }
+    return pb || drag || Math.abs(tg - knob) > 1e-3 || Math.abs(st.pos - vis) > 1e-4;
   };
   let off = 0, grab = false;
   const vAt = e => { const hh = S.hit(e, 0); return hh ? { v: (hh.x - XL) / (XR - XL), h: hh } : null; };
@@ -183,4 +187,55 @@ function MachinedButtons(host, C, cb) {
   pointer(host, { tap: e => { const h = S.hit(e, 0); if (!h) return; let bi = -1, bd = 1e9; xs.forEach((x, i) => { const d = Math.hypot(h.x - x, h.z + .2); if (d < bd) { bd = d; bi = i; } }); if (bd > RH + .5) return; const ht = S.hit(e, pucks[bi].g.position.y + .5); if (ht) pucks[bi].drop(ht.x, ht.z); act = bi; cb.press(bi); S.kick(); } });
   host.addEventListener("keydown", e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) { e.preventDefault(); act = ((act < 0 ? 0 : act) + k + n) % n; S.kick(); } else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); const i = act < 0 ? 0 : act; pucks[i].drops.push({ x: 0, y: 0, t: performance.now() / 1000 }); pucks[i].pressV -= .9; act = i; cb.press(i); S.kick(); } });
   return { S, theme: d => { S.theme(d); pucks.forEach(P => P.theme(d)); shown = null; S.kick(); }, set(s) { if (s.active != null) { act = s.active; S.kick(); } }, destroy: () => S.destroy() };
+}
+
+// Venetian blind: position rail with real tilting slats and a second small rail for the slat angle
+function MachinedBlind(host, C, cb) {
+  const HW = 2.6, RR = .6, ZM = -.42, THW = 1.6, TR = .34, ZT = .9, tilt = !!C.tilt;
+  const holes = [p => capsule(p, -HW, HW, RR, -ZM)]; if (tilt) holes.push(p => capsule(p, -THW, THW, TR, -ZT));
+  const S = Stage(host, "machined", holes, { depth: .44, fitH: tilt ? 1.75 : 1.15, fitW: 3.7, el: 54, lz: tilt ? .25 : ZM });
+  const P = Puck(S, RR - .08, .5); P.g.position.set(0, S.FY + .304, ZM);
+  const P2 = tilt ? Puck(S, TR - .05, .34) : null; if (P2) P2.g.position.set(0, S.FY + .2, ZT);
+  const XL = -HW, XR = HW, px = v => XL + v * (XR - XL), TL = -THW, TRx = THW;
+  // daylight under the slats
+  const sky = canvasTex(8, 128); { const g = sky.g, gr = g.createLinearGradient(0, 0, 0, 128); [[0, "#9cc4ee"], [.6, "#e4effa"], [1, "#fff1dc"]].forEach(([t, c]) => gr.addColorStop(t, c)); g.fillStyle = gr; g.fillRect(0, 0, 8, 128); sky.t.needsUpdate = true; }
+  const skyM = new T.MeshBasicMaterial({ map: sky.t, toneMapped: false }); const skyP = new T.Mesh(new T.PlaneGeometry(2 * HW + 2 * RR - .1, 2 * RR - .1), skyM); skyP.rotation.x = -Math.PI / 2; skyP.position.set(0, S.FY + .006, ZM); S.sc.add(skyP);
+  const slatM = new T.MeshPhysicalMaterial({ color: 0xe4e5e8, roughness: .35, metalness: .3, clearcoat: .5, envMapIntensity: 1 });
+  const NS = 30, slats = []; for (let i = 0; i < NS; i++) { const m = new T.Mesh(new T.BoxGeometry(.2, .018, 2 * RR - .22), slatM); m.castShadow = m.receiveShadow = true; m.position.set(XL - RR + .12 + i * ((2 * HW + 2 * RR - .24) / (NS - 1)), S.FY + .16, ZM); S.sc.add(m); slats.push(m); }
+  const st = { pos: 0, target: 0, tilt: 0, tiltTarget: 0, moving: 0 }; let knob = 0, tk = 0, vis = -1, vt = -1, drag = 0, hold = 0, shown = null;
+  S.redraw = () => { shown = null; S.kick(); };
+  S.update = (dt, now) => {
+    if (drag !== 1) knob += (st.target - knob) * Math.min(1, dt * 14); if (drag !== 2) tk += (st.tiltTarget - tk) * Math.min(1, dt * 14);
+    if (vis < 0) vis = st.pos; if (vt < 0) vt = st.tilt;
+    const dv = st.pos - vis; if (Math.abs(dv) > 1e-4) vis += Math.sign(dv) * Math.min(Math.abs(dv), Math.max(.18, Math.abs(dv) * 2.5) * dt);
+    const dtl = st.tilt - vt; if (Math.abs(dtl) > 1e-4) vt += Math.sign(dtl) * Math.min(Math.abs(dtl), Math.max(.5, Math.abs(dtl) * 4) * dt);
+    let pb = P.step(dt, now); P.g.position.x = px(knob); P.g.position.y = S.FY + .304 + P.press; P.spin.rotation.y = -P.g.position.x / P.R;
+    if (P2) { pb = P2.step(dt, now) || pb; P2.g.position.x = TL + tk * (TRx - TL); P2.g.position.y = S.FY + .2 + P2.press; P2.spin.rotation.y = -P2.g.position.x / P2.R; }
+    // slats hang right of the actual position; angle from the tilt (closed = steep)
+    const edge = px(vis), ang = lerp(1.38, .1, tilt ? vt : 1);
+    for (const m of slats) { const hang = m.position.x > edge - .02; m.visible = hang; m.rotation.z = ang; }
+    const light = lerp(.35, 1, vis) * (tilt ? lerp(.55, 1, vt) : 1); skyM.color.setScalar(light);
+    const c = S.day ? 0xfff1d6 : BLUE; S.seams[0].color.set(c); S.seams[0].opacity = .7 * vis; P.glow(c, .3 + .8 * vis); if (P2) { S.seams[1].color.set(c); S.seams[1].opacity = .5 * vt; P2.glow(c, .2 + .6 * vt); }
+    const k = [Math.round(knob * 100), Math.round(tk * 100), st.moving, S.day].join();
+    if (k !== shown) { shown = k; const v = Math.round(knob * 100); P.text(v + "%", st.moving > 0 ? C.upText : st.moving < 0 ? C.downText : v ? C.openText : C.closedText, "#ffffff", "rgba(255,255,255,.75)"); if (P2) P2.text(Math.round(tk * 100) + "%", C.tiltText, "#ffffff", "rgba(255,255,255,.7)"); }
+    return pb || drag || Math.abs(st.target - knob) + Math.abs(st.tiltTarget - tk) > 1e-3 || Math.abs(st.pos - vis) + Math.abs(st.tilt - vt) > 1e-4;
+  };
+  let which = 0, off = 0, grab = false;
+  const at = e => { const h = S.hit(e, 0); if (!h) return null; const isT = tilt && h.z > (ZM + ZT) / 2; return { isT, v: isT ? (h.x - TL) / (TRx - TL) : (h.x - XL) / (XR - XL), h }; };
+  const now = () => performance.now() / 1000;
+  pointer(host, {
+    down: e => { const q = at(e); if (!q) return; which = q.isT ? 2 : 1; const Pk = q.isT ? P2 : P; grab = Math.abs(q.h.x - Pk.g.position.x) < Pk.R + .05; if (grab) Pk.drop(); off = grab ? (q.isT ? tk : knob) - q.v : 0; S.kick(); },
+    start: () => { if (grab) drag = which; },
+    move: e => { if (!drag) return; const q = at(e); if (!q) return; const v = Math.round(clamp((drag === 2 ? (q.h.x - TL) / (TRx - TL) : (q.h.x - XL) / (XR - XL)) + off) * 100) / 100; if (drag === 1) { knob = v; st.target = v; } else { tk = v; st.tiltTarget = v; } hold = now() + HOLD; S.kick(); },
+    end: () => { if (!drag) return; hold = now() + HOLD; if (drag === 1) cb.value(Math.round(st.target * 100)); else cb.tilt(Math.round(st.tiltTarget * 100)); drag = 0; S.kick(); },
+    tap: e => { hold = now() + HOLD; const q = at(e); if (!q) return; const v = Math.round(clamp(q.v) * 100);
+      if (q.isT) { if (grab) { st.tiltTarget = st.tiltTarget > .5 ? 0 : 1; cb.tilt(Math.round(st.tiltTarget * 100)); } else { st.tiltTarget = v / 100; cb.tilt(v); } }
+      else { if (grab) cb.toggle(); else { st.target = v / 100; cb.value(v); } } S.kick(); },
+    cancel: () => { drag = 0; }
+  });
+  host.addEventListener("keydown", e => { let d = 0; if (e.key === "ArrowRight" || e.key === "ArrowUp") d = .1; else if (e.key === "ArrowLeft" || e.key === "ArrowDown") d = -.1;
+    if (d) { e.preventDefault(); hold = now() + HOLD; if (e.shiftKey && tilt) { st.tiltTarget = Math.round(clamp(st.tiltTarget + d) * 10) / 10; cb.tilt(Math.round(st.tiltTarget * 100)); } else { st.target = Math.round(clamp(st.target + d) * 10) / 10; cb.value(Math.round(st.target * 100)); } S.kick(); } });
+  return { S, theme: d => { S.theme(d); P.theme(d); if (P2) P2.theme(d); slatM.color.set(d ? 0xf0f1f3 : 0xc9cbd0); shown = null; S.kick(); },
+    set(s) { if (s.pos != null) st.pos = s.pos; if (s.tilt != null) st.tilt = s.tilt; if (s.moving != null) st.moving = s.moving; if (!drag && now() >= hold) { if (s.target != null) st.target = s.target; if (s.tilt != null) st.tiltTarget = s.tilt; } S.kick(); },
+    destroy: () => S.destroy() };
 }
