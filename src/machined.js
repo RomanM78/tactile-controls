@@ -202,7 +202,7 @@ function MachinedBlind(host, C, cb) {
   const skyM = new T.MeshBasicMaterial({ map: sky.t, toneMapped: false }); const skyP = new T.Mesh(new T.PlaneGeometry(2 * HW + 2 * RR - .1, 2 * RR - .1), skyM); skyP.rotation.x = -Math.PI / 2; skyP.position.set(0, S.FY + .006, ZM); S.sc.add(skyP);
   const slatM = new T.MeshPhysicalMaterial({ color: 0xe4e5e8, roughness: .35, metalness: .3, clearcoat: .5, envMapIntensity: 1 });
   const NS = 30, slats = []; for (let i = 0; i < NS; i++) { const m = new T.Mesh(new T.BoxGeometry(.2, .018, 2 * RR - .22), slatM); m.castShadow = m.receiveShadow = true; m.position.set(XL - RR + .12 + i * ((2 * HW + 2 * RR - .24) / (NS - 1)), S.FY + .16, ZM); S.sc.add(m); slats.push(m); }
-  const st = { pos: 0, target: 0, tilt: 0, tiltTarget: 0, moving: 0 }; let knob = 0, tk = 0, vis = -1, vt = -1, drag = 0, hold = 0, shown = null;
+  const st = { pos: 0, target: 0, tilt: 0, tiltTarget: 0, moving: 0, tiltNA: false }; let knob = 0, tk = 0, vis = -1, vt = -1, drag = 0, hold = 0, shown = null;
   S.redraw = () => { shown = null; S.kick(); };
   S.update = (dt, now) => {
     if (drag !== 1) knob += (st.target - knob) * Math.min(1, dt * 14); if (drag !== 2) tk += (st.tiltTarget - tk) * Math.min(1, dt * 14);
@@ -215,13 +215,13 @@ function MachinedBlind(host, C, cb) {
     const edge = px(vis), ang = lerp(1.38, .1, tilt ? vt : 1);
     for (const m of slats) { const hang = m.position.x > edge - .02; m.visible = hang; m.rotation.z = ang; }
     const light = lerp(.35, 1, vis) * (tilt ? lerp(.55, 1, vt) : 1); skyM.color.setScalar(light);
-    const c = S.day ? 0xfff1d6 : BLUE; S.seams[0].color.set(c); S.seams[0].opacity = .7 * vis; P.glow(c, .3 + .8 * vis); if (P2) { S.seams[1].color.set(c); S.seams[1].opacity = .5 * vt; P2.glow(c, .2 + .6 * vt); }
-    const k = [Math.round(knob * 100), Math.round(tk * 100), st.moving, S.day].join();
-    if (k !== shown) { shown = k; const v = Math.round(knob * 100); P.text(v + "%", st.moving > 0 ? C.upText : st.moving < 0 ? C.downText : v ? C.openText : C.closedText, "#ffffff", "rgba(255,255,255,.75)"); if (P2) P2.text(Math.round(tk * 100) + "%", C.tiltText, "#ffffff", "rgba(255,255,255,.7)"); }
+    const c = S.day ? 0xfff1d6 : BLUE; S.seams[0].color.set(c); S.seams[0].opacity = .7 * vis; P.glow(c, .3 + .8 * vis); if (P2) { S.seams[1].color.set(c); S.seams[1].opacity = st.tiltNA ? 0 : .5 * vt; P2.glow(c, st.tiltNA ? 0 : .2 + .6 * vt); }
+    const k = [Math.round(knob * 100), Math.round(tk * 100), st.moving, S.day, st.tiltNA].join();
+    if (k !== shown) { shown = k; const v = Math.round(knob * 100); P.text(v + "%", st.moving > 0 ? C.upText : st.moving < 0 ? C.downText : v ? C.openText : C.closedText, "#ffffff", "rgba(255,255,255,.75)"); if (P2) { if (st.tiltNA) P2.text("–", C.naText, "#8d8f96", "rgba(0,0,0,0)"); else P2.text(Math.round(tk * 100) + "%", C.tiltText, "#ffffff", "rgba(255,255,255,.7)"); } }
     return pb || drag || Math.abs(st.target - knob) + Math.abs(st.tiltTarget - tk) > 1e-3 || Math.abs(st.pos - vis) + Math.abs(st.tilt - vt) > 1e-4;
   };
   let which = 0, off = 0, grab = false;
-  const at = e => { const h = S.hit(e, 0); if (!h) return null; const isT = tilt && h.z > (ZM + ZT) / 2; return { isT, v: isT ? (h.x - TL) / (TRx - TL) : (h.x - XL) / (XR - XL), h }; };
+  const at = e => { const h = S.hit(e, 0); if (!h) return null; const isT = tilt && h.z > (ZM + ZT) / 2; if (isT && st.tiltNA) return null; return { isT, v: isT ? (h.x - TL) / (TRx - TL) : (h.x - XL) / (XR - XL), h }; };
   const now = () => performance.now() / 1000;
   pointer(host, {
     down: e => { const q = at(e); if (!q) return; which = q.isT ? 2 : 1; const Pk = q.isT ? P2 : P; grab = Math.abs(q.h.x - Pk.g.position.x) < Pk.R + .05; if (grab) Pk.drop(); off = grab ? (q.isT ? tk : knob) - q.v : 0; S.kick(); },
@@ -234,8 +234,8 @@ function MachinedBlind(host, C, cb) {
     cancel: () => { drag = 0; }
   });
   host.addEventListener("keydown", e => { let d = 0; if (e.key === "ArrowRight" || e.key === "ArrowUp") d = .1; else if (e.key === "ArrowLeft" || e.key === "ArrowDown") d = -.1;
-    if (d) { e.preventDefault(); hold = now() + HOLD; if (e.shiftKey && tilt) { st.tiltTarget = Math.round(clamp(st.tiltTarget + d) * 10) / 10; cb.tilt(Math.round(st.tiltTarget * 100)); } else { st.target = Math.round(clamp(st.target + d) * 10) / 10; cb.value(Math.round(st.target * 100)); } S.kick(); } });
+    if (d) { e.preventDefault(); hold = now() + HOLD; if (e.shiftKey && tilt && !st.tiltNA) { st.tiltTarget = Math.round(clamp(st.tiltTarget + d) * 10) / 10; cb.tilt(Math.round(st.tiltTarget * 100)); } else { st.target = Math.round(clamp(st.target + d) * 10) / 10; cb.value(Math.round(st.target * 100)); } S.kick(); } });
   return { S, theme: d => { S.theme(d); P.theme(d); if (P2) P2.theme(d); slatM.color.set(d ? 0xf0f1f3 : 0xc9cbd0); shown = null; S.kick(); },
-    set(s) { if (s.pos != null) st.pos = s.pos; if (s.tilt != null) st.tilt = s.tilt; if (s.moving != null) st.moving = s.moving; if (!drag && now() >= hold) { if (s.target != null) st.target = s.target; if (s.tilt != null) st.tiltTarget = s.tilt; } S.kick(); },
+    set(s) { if (s.pos != null) st.pos = s.pos; if (s.tilt != null) st.tilt = s.tilt; if (s.moving != null) st.moving = s.moving; if (s.tiltNA != null) st.tiltNA = s.tiltNA; if (!drag && now() >= hold) { if (s.target != null) st.target = s.target; if (s.tilt != null) st.tiltTarget = s.tilt; } S.kick(); },
     destroy: () => S.destroy() };
 }

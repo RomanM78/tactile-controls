@@ -47,7 +47,7 @@ Common options for all cards:
 | `name` | friendly name | Card title |
 | `height` | depends on card | Height of the 3D area in pixels |
 
-Card specific options: `variant: shutter | blind` (cover; default: `blind` when the cover supports tilt), `tilt_entity` (cover; a separate `cover`, `number` or `input_number` entity for the slat angle, for blinds whose tilt is exposed as its own entity), `step` (dial), `on_text` / `off_text` (switch, dial), `sub_text` (slider), `entities` with optional `name` per entry (buttons).
+Card specific options: `variant: shutter | blind` (cover; default: `blind` when the cover supports tilt), `tilt_entity` (cover; a separate `cover`, `number` or `input_number` entity for the slat angle, for blinds whose tilt is exposed as its own entity; if that entity is missing or unavailable, the slat slider is shown disabled and sends nothing), `step` (dial), `on_text` / `off_text` (switch, dial), `sub_text` (slider), `entities` with optional `name` per entry (buttons).
 
 ```yaml
 type: custom:tactile-dial-card

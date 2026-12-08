@@ -236,7 +236,7 @@ function GelBlind(host, C, cb) {
   if (tilt) { const N = 50; tube = Tube(S, N, 22, gelM({ vertexColors: true, emissive: 0xffffff, emissiveMap: emisTex(), emissiveIntensity: .8 })); tube.colorBy(gradAt); tube.N = N;
     tcx = new Float32Array(N); tcy = new Float32Array(N); tcz = new Float32Array(N).fill(TZ); tnx = new Float32Array(N); tnz = new Float32Array(N).fill(1);
     tlab = S.engrave(1.6, .32, new T.Vector3((TX0 + TX1) / 2, .004, TZ + .42)); tlab.write([[C.tiltText, 130, 150]]); }
-  const st = { pos: 0, target: 0, tilt: 0, tiltTarget: 0, moving: 0 }; let vis = -1, vt = -1, tg = 0, drag = 0, hold = 0, shown = "";
+  const st = { pos: 0, target: 0, tilt: 0, tiltTarget: 0, moving: 0, tiltNA: false }; let vis = -1, vt = -1, tg = 0, drag = 0, hold = 0, shown = "", naShown = null;
   S.update = (dt) => {
     if (vis < 0) vis = drag === 1 ? st.target : st.pos; if (vt < 0) vt = st.tilt;
     const goal = drag === 1 ? st.target : st.pos, d = goal - vis; if (Math.abs(d) > 1e-4) vis += d * Math.min(1, dt * (drag === 1 ? 18 : 5));
@@ -248,12 +248,13 @@ function GelBlind(host, C, cb) {
     lights.forEach((l, i) => { l.position.set(X0 + W * (i + 1) / 4, S.FY + .35, rail.position.z); l.intensity = 1.6 * (1 - vis * .6); });
     caus.position.set(XC, S.FY + .006, rail.position.z + .25); caus.scale.set(W * 1.1, .7, 1); caus.material.opacity = .32;
     const light = (.5 + .5 * vis) * (tilt ? lerp(.7, 1, vt) : 1); skyM.color.setScalar(light); S.level(.15 + .85 * vis * (tilt ? lerp(.6, 1, vt) : 1));
+    if (tube && naShown !== st.tiltNA) { naShown = st.tiltNA; tube.mesh.visible = !st.tiltNA; tlab.write([[st.tiltNA ? C.naText : C.tiltText, 130, 150]]); }
     if (tube) { const N = tube.N, L = .5 + tg * (TX1 - TX0 - .6); for (let i = 0; i < N; i++) { const u = i / (N - 1); tcx[i] = TX0 + .04 + u * L; tcy[i] = S.FY + .16; } tube.set(tcx, tcy, tcz, tnx, tnz, .46, .32, null); }
     const tv = Math.round((drag === 1 ? st.target : st.target) * 100), k = tv + "|" + st.moving + "|" + Math.round(tg * 100);
     if (k !== shown) { shown = k; txt.write([[tv + "%", 330, 360], [st.moving > 0 ? C.upText : st.moving < 0 ? C.downText : tv ? C.openText : C.closedText, 96, 500]]); }
     return !!drag || Math.abs(goal - vis) + Math.abs(gt - vt) + Math.abs(st.tiltTarget - tg) > 1e-4;
   };
-  const at = e => { const h = S.hit(e, S.FY + .2); if (!h) return null; if (tilt && h.x > X1 + .25 && h.z > TZ - .5) return { isT: true, v: clamp((h.x - TX0 - .2) / (TX1 - TX0 - .4)) }; return { isT: false, v: clamp(1 - (h.z - ZT) / H) }; };
+  const at = e => { const h = S.hit(e, S.FY + .2); if (!h) return null; if (tilt && h.x > X1 + .25 && h.z > TZ - .5) return st.tiltNA ? null : { isT: true, v: clamp((h.x - TX0 - .2) / (TX1 - TX0 - .4)) }; return { isT: false, v: clamp(1 - (h.z - ZT) / H) }; };
   const now = () => performance.now() / 1000;
   pointer(host, {
     down: e => { const q = at(e); if (!q) return; drag = 0; host._q = q; S.kick(); },
@@ -264,6 +265,6 @@ function GelBlind(host, C, cb) {
     cancel: () => { drag = 0; }
   });
   host.addEventListener("keydown", e => { let d = 0; if (e.key === "ArrowUp" || e.key === "ArrowRight") d = .1; else if (e.key === "ArrowDown" || e.key === "ArrowLeft") d = -.1;
-    if (d) { e.preventDefault(); hold = now() + HOLD; if (e.shiftKey && tilt) { st.tiltTarget = Math.round(clamp(st.tiltTarget + d) * 10) / 10; cb.tilt(Math.round(st.tiltTarget * 100)); } else { st.target = Math.round(clamp(st.target + d) * 10) / 10; cb.value(Math.round(st.target * 100)); } S.kick(); } });
-  return { S, theme() {}, set(s) { if (s.pos != null) st.pos = s.pos; if (s.tilt != null) st.tilt = s.tilt; if (s.moving != null) st.moving = s.moving; if (!drag && now() >= hold) { if (s.target != null) st.target = s.target; if (s.tilt != null) st.tiltTarget = s.tilt; } S.kick(); }, destroy: () => S.destroy() };
+    if (d) { e.preventDefault(); hold = now() + HOLD; if (e.shiftKey && tilt && !st.tiltNA) { st.tiltTarget = Math.round(clamp(st.tiltTarget + d) * 10) / 10; cb.tilt(Math.round(st.tiltTarget * 100)); } else { st.target = Math.round(clamp(st.target + d) * 10) / 10; cb.value(Math.round(st.target * 100)); } S.kick(); } });
+  return { S, theme() {}, set(s) { if (s.pos != null) st.pos = s.pos; if (s.tilt != null) st.tilt = s.tilt; if (s.moving != null) st.moving = s.moving; if (s.tiltNA != null) st.tiltNA = s.tiltNA; if (!drag && now() >= hold) { if (s.target != null) st.target = s.target; if (s.tilt != null) st.tiltTarget = s.tilt; } S.kick(); }, destroy: () => S.destroy() };
 }
