@@ -47,7 +47,7 @@ Common options for all cards:
 | `name` | friendly name | Card title |
 | `height` | depends on card | Height of the 3D area in pixels |
 
-Card specific options: `variant: shutter | blind` (cover; default: `blind` when the cover supports tilt), `tilt_entity` (cover; a separate `cover`, `number` or `input_number` entity for the slat angle, for blinds whose tilt is exposed as its own entity; if that entity is missing or unavailable, the slat slider is shown disabled and sends nothing), `step` (dial), `on_text` / `off_text` (switch, dial), `sub_text` (slider), `entities` with optional `name` per entry (buttons).
+Card specific options: `variant: shutter | blind` (cover; default: `blind` when the cover supports tilt), `show_tilt` (cover; `false` removes the slat angle slider, default `true`), `tilt_entity` (cover; a separate `cover`, `number` or `input_number` entity for the slat angle, for blinds whose tilt is exposed as its own entity; if that entity is missing or unavailable, the slat slider is shown disabled and sends nothing), `step` (dial), `on_text` / `off_text` (switch, dial), `sub_text` (slider), `entities` with optional `name` per entry (buttons).
 
 ```yaml
 type: custom:tactile-dial-card
@@ -140,4 +140,4 @@ Details in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Deutsch (Kurzfassung)
 
-Fühlbare 3D-Bedienelemente für Home-Assistant-Dashboards in zwei Stilen: **Machined** (gefräste Platte mit Metall-Puck, Glasdeckel und Lichtfuge, folgt Tag und Nacht) und **Gel** (helle Tonplatte mit leuchtendem Gelee). Installation über HACS als benutzerdefiniertes Repository vom Typ **Dashboard**, Konfiguration wie oben mit `style: machined` oder `style: gel`. Die Beschriftungen erscheinen auf Deutsch, wenn dein Home-Assistant-Benutzer auf Deutsch eingestellt ist. Alle Karten lassen sich auch ohne YAML im visuellen Editor einrichten. Rollläden und Jalousien (mit Lamellenwinkel) laufen über die Cover-Karte. Für den passenden Hintergrund gibt es die Themes *Tactile Machined* und *Tactile Gel* in `themes/tactile.yaml` (Installation siehe oben).
+Fühlbare 3D-Bedienelemente für Home-Assistant-Dashboards in zwei Stilen: **Machined** (gefräste Platte mit Metall-Puck, Glasdeckel und Lichtfuge, folgt Tag und Nacht) und **Gel** (helle Tonplatte mit leuchtendem Gelee). Installation über HACS als benutzerdefiniertes Repository vom Typ **Dashboard**, Konfiguration wie oben mit `style: machined` oder `style: gel`. Die Beschriftungen erscheinen auf Deutsch, wenn dein Home-Assistant-Benutzer auf Deutsch eingestellt ist. Alle Karten lassen sich auch ohne YAML im visuellen Editor einrichten. Rollläden und Jalousien (mit Lamellenwinkel) laufen über die Cover-Karte; den Lamellen-Regler kann man im Editor oder mit `show_tilt: false` ausblenden. Für den passenden Hintergrund gibt es die Themes *Tactile Machined* und *Tactile Gel* in `themes/tactile.yaml` (Installation siehe oben).

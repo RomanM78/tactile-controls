@@ -2,9 +2,9 @@
 // Visual editor (uses Home Assistant's ha-form)
 // ---------------------------------------------------------------------------
 const ED = {
-  en: { entity: "Entity", entities: "Entities", style: "Style", theme: "Day / night (machined)", name: "Name", height: "Height of the 3D area (px)", step: "Step", on_text: "Text when on", off_text: "Text when off", sub_text: "Text under the value", variant: "Type", shutter: "Roller shutter", blind: "Venetian blind", tilt_entity: "Separate entity for the slat angle (optional)",
+  en: { entity: "Entity", entities: "Entities", style: "Style", theme: "Day / night (machined)", name: "Name", height: "Height of the 3D area (px)", step: "Step", on_text: "Text when on", off_text: "Text when off", sub_text: "Text under the value", variant: "Type", shutter: "Roller shutter", blind: "Venetian blind", tilt_entity: "Separate entity for the slat angle (optional)", show_tilt: "Show slat angle slider",
     machined: "Machined", gel: "Gel", auto: "Follow the sun", system: "Follow dark mode", day: "Always day", night: "Always night" },
-  de: { entity: "Entität", entities: "Entitäten", style: "Stil", theme: "Tag / Nacht (Machined)", name: "Name", height: "Höhe des 3D-Bereichs (px)", step: "Schrittweite", on_text: "Text wenn an", off_text: "Text wenn aus", sub_text: "Text unter dem Wert", variant: "Art", shutter: "Rollladen", blind: "Jalousie", tilt_entity: "Eigene Entität für den Lamellenwinkel (optional)",
+  de: { entity: "Entität", entities: "Entitäten", style: "Stil", theme: "Tag / Nacht (Machined)", name: "Name", height: "Höhe des 3D-Bereichs (px)", step: "Schrittweite", on_text: "Text wenn an", off_text: "Text wenn aus", sub_text: "Text unter dem Wert", variant: "Art", shutter: "Rollladen", blind: "Jalousie", tilt_entity: "Eigene Entität für den Lamellenwinkel (optional)", show_tilt: "Regler für den Lamellenwinkel anzeigen",
     machined: "Machined (Werkstück)", gel: "Gel (Gelee)", auto: "Folgt der Sonne", system: "Folgt dem Dunkelmodus", day: "Immer Tag", night: "Immer Nacht" }
 };
 const DOMAINS = {
@@ -35,7 +35,7 @@ class TactileEditor extends HTMLElement {
     if (tag === "tactile-switch-card") extra.push({ name: "on_text", selector: { text: {} } }, { name: "off_text", selector: { text: {} } });
     if (tag === "tactile-slider-card") extra.push({ name: "sub_text", selector: { text: {} } });
     if (tag === "tactile-cover-card") extra.push({ name: "variant", selector: sel(["shutter", "blind"]) });
-    if (tag === "tactile-cover-card") s.push({ name: "tilt_entity", selector: { entity: { domain: ["cover", "number", "input_number"] } } });
+    if (tag === "tactile-cover-card") { s.push({ name: "show_tilt", selector: { boolean: {} } }); if (this._c.show_tilt !== false) s.push({ name: "tilt_entity", selector: { entity: { domain: ["cover", "number", "input_number"] } } }); }
     s.push({ type: "grid", name: "", schema: extra });
     return s;
   }
@@ -47,11 +47,12 @@ class TactileEditor extends HTMLElement {
       this._f.addEventListener("value-changed", e => {
         const v = Object.assign({}, this._c, e.detail.value);
         for (const k of Object.keys(v)) if (v[k] === "" || v[k] == null) delete v[k];
+        if (v.show_tilt === true) delete v.show_tilt; if (v.show_tilt === false) delete v.tilt_entity;
         if (Array.isArray(v.entities)) { const old = new Map((this._c.entities || []).map(x => typeof x === "string" ? [x, x] : [x.entity, x])); v.entities = v.entities.map(id => old.get(id) || id); }
-        this._c = v; this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: v }, bubbles: true, composed: true }));
+        this._c = v; this._render(); this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: v }, bubbles: true, composed: true }));
       });
     }
-    const data = Object.assign({ style: "machined", theme: "auto" }, this._c);
+    const data = Object.assign({ style: "machined", theme: "auto" }, String(this._c.type || "").endsWith("tactile-cover-card") ? { show_tilt: true } : {}, this._c);
     if (Array.isArray(data.entities)) data.entities = data.entities.map(x => typeof x === "string" ? x : x.entity);
     this._f.hass = this._h; this._f.data = data; this._f.schema = this.schema(); this._f.computeLabel = sc => this.l(sc.name);
   }

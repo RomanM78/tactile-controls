@@ -140,7 +140,7 @@ class TactileSliderCard extends TactileBase {
 class TactileCoverCard extends TactileBase {
   variant() { const v = this._c.variant; if (v === "blind" || v === "shutter") return v; return this.hasTilt() ? "blind" : "shutter"; }
   defaultHeight() { return this.variant() === "blind" && this.hasTilt() ? 240 : 190; }
-  hasTilt() { if (this._c.tilt_entity) return true; const s = this.state(); return !!(s && (s.attributes.supported_features & 128)); }
+  hasTilt() { if (this._c.show_tilt === false) return false; if (this._c.tilt_entity) return true; const s = this.state(); return !!(s && (s.attributes.supported_features & 128)); }
   // Slat angle 0..100 from the main cover or from a separate tilt entity (cover, number, input_number)
   tiltState() {
     const id = this._c.tilt_entity;
@@ -169,7 +169,7 @@ class TactileCoverCard extends TactileBase {
   read() { const s = this.state(), a = s.attributes, p = typeof a.current_position === "number" ? a.current_position : (s.state === "closed" ? 0 : 100), mv = s.state === "opening" ? 1 : s.state === "closing" ? -1 : 0;
     const tl = this.tiltState();
     this._stage.setAttribute("aria-valuenow", p);
-    const set = { pos: p / 100, target: p / 100, moving: mv, tiltNA: !!this._c.tilt_entity && tl == null }; if (tl != null) set.tilt = tl / 100;
+    const set = { pos: p / 100, target: p / 100, moving: mv, tiltNA: this.hasTilt() && !!this._c.tilt_entity && tl == null }; if (tl != null) set.tilt = tl / 100;
     if (set.tiltNA && !this._warned) { this._warned = true; console.warn(`[tactile-controls] tilt_entity ${this._c.tilt_entity} is missing or unavailable`); }
     if (!set.tiltNA) this._warned = false;
     return { set, text: mv > 0 ? this.t("s_opening") : mv < 0 ? this.t("s_closing") : (p ? p + this.t("s_open") : this.t("s_closed")) + (this.variant() === "blind" && this.hasTilt() ? " · " + this.t("s_slats") + " " + (tl != null ? tl + " %" : "–") : ""), dim: !p && !mv }; }
