@@ -52,7 +52,7 @@ class TactileBase extends HTMLElement {
   // Cards are often moved around (edit mode, stacks, custom layouts): keep the 3D scene for a moment
   connectedCallback() { clearTimeout(this._td); if (this._ctl) { this._ctl.S.fit(); this._ctl.S.kick(); return; } if (this._root && this._h) { this._build(); this._sync(); } }
   disconnectedCallback() { clearTimeout(this._td); this._td = setTimeout(() => { if (!this.isConnected) this._teardown(); }, 3000); }
-  _teardown() { if (this._ctl) { this._ctl.destroy(); this._ctl = null; } }
+  _teardown() { if (this._ctl) { this._ctl.destroy(); this._ctl = null; } this._lastDay = undefined; }
   _build() {
     if (this._ctl || !this._c || !this._h) return;
     const c = this._c; this._card.className = c.style + (c.compact ? " compact" : "");
